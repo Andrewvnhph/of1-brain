@@ -1,0 +1,25 @@
+{
+	"folders": [
+		{
+			"path": "."
+		},
+		{
+			"path": "../of1-core"
+		},
+		{
+			"path": "../of1-webui"
+		},
+		{
+			"path": "../of1-document"
+		},
+		{
+			"path": "../of1-platform"
+		},
+		{
+			"path": "../of1-tms"
+		},
+		{
+			"path": "../../of1-tmsv2"
+		}
+	]
+}
