@@ -31,6 +31,24 @@ AI tuyệt đối tuân thủ scope này khi làm việc với code thật:
 
 **Nếu AI vô ý edit file trong 3 repo read-only** → **DỪNG NGAY, báo dev** để revert. Đây là vi phạm hard rule.
 
+### Đồng bộ VGrid sang `of1-tms-platform/of1-tms` (rule dev, 2026-12-07)
+
+Mỗi thay đổi VGrid ở `of1-tms` (`webui/ui/src/vgrid/grid/`) **sau khi xong** (commit + push) → AI **tự port** sang
+`/c/OF1/forgejo/of1-tms-platform/of1-tms` (`webui/ui/src/wbootstrap/grid/`) trong cùng TODO, không chờ dev nhắc.
+EN: every finished VGrid change in of1-tms is ported to of1-tms-platform/of1-tms in the same TODO.
+
+| Mục | of1-tms | of1-tms-platform/of1-tms |
+|---|---|---|
+| Thư mục grid | `webui/ui/src/vgrid/grid/` | `webui/ui/src/wbootstrap/grid/` |
+| Prefix CSS / storage key | `of1-tms-v-grid*` | `of1-v-grid*` |
+| Import core (`Button`…) | `../../lib/core` | `../../core` |
+| Màu action toolbar | theo tên action (`of1-tms-action-<name>`) | theo `laf` (`.ofd-action-laf`) — giữ cơ chế này |
+| Test | `pnpm test:v2` (node:test) | `webui/ui`: `pnpm exec vitest run` |
+
+- Nhánh `ai/<slug>` off `develop` của tmsv2 (hoặc dùng lại nhánh `ai/vgrid-*` đang mở); TDD; tsc so baseline; `webui/host` `pnpm run build`; commit + push, **KHÔNG merge / push `develop`**.
+- Thay đổi tầng entity (`vgrid/entity/DbEntityListV2*`, search box `app/logistics/common/vgrid-v2`) thường **không port được** (tmsv2 dùng `DbEntityList` riêng) → ghi rõ trong báo cáo, không tự chế bản tương đương.
+- Ghi row vào `../of1-tmsv2/overview.md` (+ Summary trong file brainstorm của TODO gốc).
+
 **Trước MỖI `git commit`**: PHẢI chạy `git branch --show-current` và verify output ≠ `develop` / `main` / `master` / `release`. Branch state local **không stable** qua các turn (dev merge PR + pull có thể fast-forward branch `ai/<slug>` về `develop`). Chi tiết + recovery procedure: `../../designs/rules/forgejo-workflow.md` §"Pre-commit safety check".
 
 ## Rules bắt buộc (load trước — 2 layer)
