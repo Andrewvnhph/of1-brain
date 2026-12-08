@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OF1 Brain — TODO & Specs</title>
+<script src="https://cdn.jsdelivr.net/npm/marked@12/marked.min.js"></script>
+<style>
+  :root {
+    --bg: #f7f7f5; --panel: #ffffff; --text: #1f2328; --muted: #656d76; --border: #e3e3df;
+    --accent: #2563eb; --accent-soft: #e8efff; --done: #1a7f37; --done-soft: #e6f4ea;
+    --open: #b45309; --open-soft: #fdf2e2; --code: #f2f2ef; --sel: #eef2ff;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #141517; --panel: #1c1d20; --text: #e6e6e3; --muted: #9a9b9f; --border: #2c2d31;
+      --accent: #7aa2ff; --accent-soft: #1f2a44; --done: #4cc06a; --done-soft: #183222;
+      --open: #f0a64a; --open-soft: #3a2a15; --code: #26272b; --sel: #232a3d;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 14px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--bg); color: var(--text); }
+  header { display: flex; align-items: center; gap: 16px; padding: 10px 16px; background: var(--panel); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 2; }
+  header h1 { font-size: 15px; margin: 0; white-space: nowrap; }
+  nav.tabs { display: flex; gap: 4px; }
+  nav.tabs a { padding: 6px 12px; border-radius: 6px; color: var(--muted); text-decoration: none; font-weight: 500; }
+  nav.tabs a.active { background: var(--accent-soft); color: var(--accent); }
+  header input { flex: 1; max-width: 360px; padding: 6px 10px; border: 1px solid var(--border); border-radius: 6px; background: var(--bg); color: var(--text); }
+  header .spacer { flex: 1; }
+  .btn { padding: 5px 10px; border: 1px solid var(--border); border-radius: 6px; background: var(--panel); color: var(--text); cursor: pointer; font: inherit; }
+  .btn:hover { border-color: var(--accent); }
+  .layout { display: grid; grid-template-columns: 300px 1fr; height: calc(100vh - 53px); }
+  aside { border-right: 1px solid var(--border); overflow: auto; padding: 8px; background: var(--panel); }
+  main { overflow: auto; padding: 16px 24px 48px; }
+  .group { margin: 10px 4px 4px; font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .item { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 6px; cursor: pointer; text-decoration: none; color: inherit; }
+  .item:hover { background: var(--bg); }
+  .item.sel { background: var(--sel); }
+  .item .name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .badge { font-size: 11px; padding: 1px 6px; border-radius: 10px; white-space: nowrap; }
+  .b-open { background: var(--open-soft); color: var(--open); }
+  .b-done { background: var(--done-soft); color: var(--done); }
+  .b-muted { background: var(--code); color: var(--muted); }
+  .bar { height: 4px; background: var(--code); border-radius: 2px; overflow: hidden; width: 60px; }
+  .bar > i { display: block; height: 100%; background: var(--done); }
+  .toolbar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 12px; }
+  .chip { padding: 3px 10px; border: 1px solid var(--border); border-radius: 14px; cursor: pointer; background: var(--panel); font-size: 12px; color: var(--text); }
+  .chip.on { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+  h2 { margin: 0 0 4px; font-size: 18px; }
+  .sub { color: var(--muted); margin-bottom: 14px; font-size: 13px; }
+  .card { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px; margin-bottom: 8px; }
+  .card.done { opacity: .78; }
+  .row { display: flex; gap: 10px; align-items: flex-start; }
+  .st { flex: none; width: 18px; height: 18px; border-radius: 4px; border: 2px solid var(--open); margin-top: 2px; display: grid; place-items: center; font-size: 12px; color: #fff; }
+  .st.d { background: var(--done); border-color: var(--done); }
+  .text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+  .tag { display: inline-block; font-size: 11px; padding: 0 6px; margin-right: 4px; border-radius: 4px; background: var(--accent-soft); color: var(--accent); font-weight: 500; }
+  .meta { font-size: 12px; color: var(--muted); margin-top: 4px; }
+  .meta a { color: var(--accent); cursor: pointer; }
+  .detail { margin-top: 6px; font-size: 13px; color: var(--muted); white-space: pre-wrap; }
+  .children { margin: 6px 0 0 28px; }
+  .children .row { margin: 2px 0; font-size: 13px; }
+  .children .st { width: 14px; height: 14px; font-size: 10px; border-width: 2px; }
+  .md { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 8px 22px 16px; overflow-x: auto; }
+  .md table { border-collapse: collapse; margin: 10px 0; font-size: 13px; }
+  .md th, .md td { border: 1px solid var(--border); padding: 4px 8px; vertical-align: top; }
+  .md th { background: var(--bg); }
+  code { background: var(--code); padding: 1px 4px; border-radius: 4px; font-size: 12.5px; }
+  .md pre { background: var(--code); padding: 10px; border-radius: 6px; overflow: auto; }
+  .md pre code { background: none; padding: 0; }
+  code.link, a.link { color: var(--accent); cursor: pointer; text-decoration: underline dotted; }
+  .ftabs { display: flex; flex-wrap: wrap; gap: 4px; margin: 10px 0; }
+  .empty { color: var(--muted); padding: 24px; text-align: center; }
+  .proj { margin-top: 18px; font-weight: 600; }
+  .err { color: #c62828; }
+</style>
+</head>
+<body>
+<header>
+  <h1>🧠 OF1 Brain</h1>
+  <nav class="tabs">
+    <a href="#todo" data-tab="todo">TODO</a>
+    <a href="#change" data-tab="change">Changes</a>
+    <a href="#spec" data-tab="spec">Specs</a>
+  </nav>
+  <input id="q" type="search" placeholder="Tìm TODO / change / spec…">
+  <span class="spacer"></span>
+  <button class="btn" id="refresh" title="Đọc lại file">↻ Làm mới</button>
+</header>
+<div class="layout">
+  <aside id="side"></aside>
+  <main id="main"></main>
+</div>
+<script>
+const S = { brainstorms: [], changes: [], specs: [], status: 'open', tag: null };
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const hasMarked = () => typeof window.marked !== 'undefined';
+const mdBlock = (s) => hasMarked() ? marked.parse(s, { gfm: true }) : `<pre>${esc(s)}</pre>`;
+const mdInline = (s) => hasMarked() ? marked.parseInline(s, { gfm: true }) : esc(s);
+const q = () => $('#q').value.trim().toLowerCase();
+
+async function load() {
+  const get = (u) => fetch(u).then((r) => { if (!r.ok) throw new Error(`${u} → ${r.status}`); return r.json(); });
+  try {
+    [S.brainstorms, S.changes, S.specs] = await Promise.all([get('/api/brainstorms'), get('/api/changes'), get('/api/specs')]);
+  } catch (e) {
+    $('#main').innerHTML = `<p class="err">Không tải được dữ liệu: ${esc(e.message)}</p>`;
+    return;
+  }
+  route();
+}
+
+function parseHash() {
+  const h = decodeURIComponent(location.hash.slice(1));
+  const i = h.indexOf('/');
+  return i < 0 ? { tab: h || 'todo', arg: '' } : { tab: h.slice(0, i), arg: h.slice(i + 1) };
+}
+
+function route() {
+  const { tab, arg } = parseHash();
+  const navTab = tab === 'file' ? 'todo' : tab;
+  document.querySelectorAll('nav.tabs a').forEach((a) => a.classList.toggle('active', a.dataset.tab === navTab));
+  if (tab === 'change') { renderChangeSide(arg); return renderChange(arg); }
+  if (tab === 'spec') { renderSpecSide(arg); return arg ? renderFile(arg) : renderSpecIndex(); }
+  if (tab === 'file') { renderTodoSide(''); return renderFile(arg); }
+  renderTodoSide(arg); renderTodos(arg);
+}
+
+// ── TODO ───────────────────────────────────────────────────────────────────
+function matchTodo(t) {
+  const s = q();
+  if (S.status === 'open' && t.done) return false;
+  if (S.status === 'done' && !t.done) return false;
+  if (S.tag && !t.tags.includes(S.tag)) return false;
+  if (!s) return true;
+  return [t.text, t.detail, t.tags.join(' '), ...t.children.map((c) => c.text)].join(' ').toLowerCase().includes(s);
+}
+
+function renderTodoSide(sel) {
+  const byProj = {};
+  S.brainstorms.forEach((b) => (byProj[b.project] ||= []).push(b));
+  const open = S.brainstorms.reduce((n, b) => n + b.open, 0);
+  let h = `<a class="item ${sel ? '' : 'sel'}" href="#todo"><span class="name"><b>Tất cả</b></span><span class="badge b-open">${open} mở</span></a>`;
+  for (const p of Object.keys(byProj).sort()) {
+    h += `<div class="group">${esc(p)}</div>`;
+    for (const b of byProj[p]) {
+      h += `<a class="item ${sel === b.path ? 'sel' : ''}" href="#todo/${encodeURIComponent(b.path)}">
+        <span class="name">${esc(b.name)}</span>
+        ${b.open ? `<span class="badge b-open">${b.open}</span>` : ''}
+        ${b.done ? `<span class="badge b-done">${b.done}✓</span>` : ''}
+        ${!b.open && !b.done ? '<span class="badge b-muted">—</span>' : ''}</a>`;
+    }
+  }
+  $('#side').innerHTML = h;
+}
+
+function todoCard(t, b) {
+  const kids = t.children.length ? `<div class="children">${t.children.map((c) =>
+    `<div class="row"><span class="st ${c.done ? 'd' : ''}">${c.done ? '✓' : ''}</span><span class="text">${mdInline(c.text)}</span></div>`).join('')}</div>` : '';
+  const doneKids = t.children.filter((c) => c.done).length;
+  return `<div class="card ${t.done ? 'done' : ''}"><div class="row">
+    <span class="st ${t.done ? 'd' : ''}">${t.done ? '✓' : ''}</span>
+    <div class="text">${t.tags.map((g) => `<span class="tag">${esc(g)}</span>`).join('')}${mdInline(t.text)}
+      ${t.detail ? `<div class="detail">${esc(t.detail)}</div>` : ''}
+      ${kids}
+      <div class="meta">${esc(b.path)}:${t.line}${t.children.length ? ` · ${doneKids}/${t.children.length} việc con` : ''}
+        · <a onclick="location.hash='file/'+encodeURIComponent('${esc(b.path)}')">mở file</a></div>
+    </div></div></div>`;
+}
+
+function renderTodos(sel) {
+  const files = sel ? S.brainstorms.filter((b) => b.path === sel) : S.brainstorms;
+  const all = files.flatMap((b) => b.todos);
+  const tags = [...new Set(all.flatMap((t) => t.tags))].sort();
+  const chip = (v, l) => `<span class="chip ${S.status === v ? 'on' : ''}" onclick="S.status='${v}';route()">${l}</span>`;
+  let h = '';
+  if (sel && files[0]) {
+    const b = files[0];
+    h += `<h2>${esc(b.project)} / ${esc(b.name)}</h2><div class="sub">${esc(b.path)} · ${b.open} mở · ${b.done} xong</div>
+      <div class="toolbar">
+        <button class="btn" onclick="location.hash='file/'+encodeURIComponent('${esc(b.path)}')">Toàn bộ file</button>
+        ${b.overview ? `<button class="btn" onclick="location.hash='file/'+encodeURIComponent('${esc(b.overview)}')">Overview</button>` : ''}
+      </div>`;
+  } else {
+    h += `<h2>Tất cả TODO</h2><div class="sub">${S.brainstorms.length} file · ${all.filter((t) => !t.done).length} mở · ${all.filter((t) => t.done).length} xong</div>`;
+  }
+  h += `<div class="toolbar">${chip('open', 'Đang mở')}${chip('done', 'Đã xong')}${chip('all', 'Tất cả')}
+    <span style="width:12px"></span>${tags.map((g) => `<span class="chip ${S.tag === g ? 'on' : ''}" onclick="S.tag=S.tag==='${esc(g)}'?null:'${esc(g)}';route()">${esc(g)}</span>`).join('')}</div>`;
+  let count = 0;
+  const byProj = {};
+  files.forEach((b) => (byProj[b.project] ||= []).push(b));
+  for (const p of Object.keys(byProj).sort()) {
+    for (const b of byProj[p]) {
+      const ts = b.todos.filter(matchTodo);
+      if (!ts.length) continue;
+      if (!sel) h += `<div class="proj">${esc(p)} / ${esc(b.name)}</div>`;
+      h += ts.map((t) => todoCard(t, b)).join('');
+      count += ts.length;
+    }
+  }
+  if (!count) h += '<div class="empty">Không có TODO phù hợp.</div>';
+  if (sel && files[0] && files[0].summary && !q()) {
+    h += `<h2 style="margin-top:24px">Summary (AI)</h2><div class="md">${linkify(mdBlock(files[0].summary), files[0].path)}</div>`;
+  }
+  $('#main').innerHTML = h;
+  bindLinks($('#main'), sel || '');
+}
+
+// ── Changes ────────────────────────────────────────────────────────────────
+function renderChangeSide(arg) {
+  const name = arg.split('/')[0];
+  const s = q();
+  const list = S.changes.filter((c) => !s || c.name.toLowerCase().includes(s));
+  const item = (c) => {
+    const pct = c.progress.total ? Math.round(100 * c.progress.done / c.progress.total) : 0;
+    return `<a class="item ${name === c.name ? 'sel' : ''}" href="#change/${encodeURIComponent(c.name)}">
+      <span class="name">${esc(c.name)}</span>
+      ${c.progress.total ? `<span class="bar" title="${c.progress.done}/${c.progress.total}"><i style="width:${pct}%"></i></span>` : ''}</a>`;
+  };
+  const active = list.filter((c) => !c.archived);
+  const arch = list.filter((c) => c.archived);
+  $('#side').innerHTML = `<div class="group">Đang mở (${active.length})</div>${active.map(item).join('') || '<div class="empty">—</div>'}
+    <div class="group">Archive (${arch.length})</div>${arch.map(item).join('')}`;
+}
+
+async function renderChange(arg) {
+  if (!arg) {
+    $('#main').innerHTML = `<h2>OpenSpec changes</h2><div class="sub">Chọn 1 change bên trái.</div>` +
+      S.changes.filter((c) => !c.archived).map((c) => `<div class="card"><a class="link" href="#change/${encodeURIComponent(c.name)}"><b>${esc(c.name)}</b></a>
+        <div class="meta">${c.created ? `tạo ${esc(c.created)} · ` : ''}tasks ${c.progress.done}/${c.progress.total}${c.refs.length ? ` · từ ${c.refs.map(esc).join(', ')}` : ''}</div></div>`).join('');
+    return;
+  }
+  const [name, ...rest] = arg.split('/');
+  const c = S.changes.find((x) => x.name === name);
+  if (!c) { $('#main').innerHTML = '<div class="empty">Không tìm thấy change.</div>'; return; }
+  const order = (f) => (/proposal\.md$/.test(f) ? 0 : /\/specs\//.test(f) ? 1 : /design\.md$/.test(f) ? 2 : /tasks\.md$/.test(f) ? 3 : 4);
+  const files = [...c.files].sort((a, b) => order(a) - order(b) || a.localeCompare(b));
+  const cur = rest.length ? rest.join('/') : files[0];
+  const label = (f) => f.split(`/${name}/`)[1] || f;
+  const pct = c.progress.total ? Math.round(100 * c.progress.done / c.progress.total) : 0;
+  let h = `<h2>${esc(c.name)} ${c.archived ? '<span class="badge b-muted">archived</span>' : ''}</h2>
+    <div class="sub">${c.created ? `tạo ${esc(c.created)} · ` : ''}tasks ${c.progress.done}/${c.progress.total} (${pct}%)
+    ${c.refs.length ? ' · brainstorm: ' + c.refs.map((r) => `<a class="link" href="#todo/${encodeURIComponent(r)}">${esc(r)}</a>`).join(', ') : ''}</div>
+    <div class="ftabs">${files.map((f) => `<a class="chip ${f === cur ? 'on' : ''}" href="#change/${encodeURIComponent(name)}/${encodeURIComponent(f)}" style="text-decoration:none">${esc(label(f))}</a>`).join('')}</div>
+    <div class="md" id="doc">Đang tải…</div>`;
+  $('#main').innerHTML = h;
+  await fillDoc(cur);
+}
+
+// ── Specs / files ──────────────────────────────────────────────────────────
+function renderSpecSide(sel) {
+  const s = q();
+  let h = ''; let lastDir = null;
+  for (const p of S.specs.filter((x) => !s || x.toLowerCase().includes(s))) {
+    const rel = p.replace(/^openspec\/specs\//, '');
+    const dir = rel.includes('/') ? rel.slice(0, rel.lastIndexOf('/')) : '';
+    if (dir !== lastDir) { h += `<div class="group">${esc(dir || '/')}</div>`; lastDir = dir; }
+    h += `<a class="item ${sel === p ? 'sel' : ''}" href="#spec/${encodeURIComponent(p)}"><span class="name">${esc(rel.slice(dir ? dir.length + 1 : 0))}</span></a>`;
+  }
+  $('#side').innerHTML = h || '<div class="empty">Không có spec.</div>';
+}
+
+function renderSpecIndex() {
+  $('#main').innerHTML = `<h2>Specs chính</h2><div class="sub">${S.specs.length} file trong <code>openspec/specs/</code>. Chọn bên trái.</div>`;
+}
+
+async function renderFile(p) {
+  $('#main').innerHTML = `<h2 style="font-size:15px">${esc(p)}</h2><div class="sub"><a class="link" onclick="history.back()">← quay lại</a></div><div class="md" id="doc">Đang tải…</div>`;
+  await fillDoc(p);
+}
+
+async function fillDoc(p) {
+  const el = $('#doc');
+  const r = await fetch('/api/file?path=' + encodeURIComponent(p));
+  if (!r.ok) { el.innerHTML = `<p class="err">${r.status} — ${esc(p)}</p>`; return; }
+  const text = await r.text();
+  el.innerHTML = /\.ya?ml$/.test(p) ? `<pre>${esc(text)}</pre>` : linkify(mdBlock(text), p);
+  bindLinks(el, p);
+}
+
+// Paths inside <code> (e.g. `../../designs/x.md`, `openspec/changes/foo/`) become clickable.
+const PATH_RE = /^(?:\.{1,2}\/)*(?:[\w.-]+\/)*[\w.-]+(?:\.md|\/)$/;
+function linkify(html, base) {
+  return html.replace(/<code>([^<]+)<\/code>/g, (m, inner) => {
+    const raw = inner.replace(/&amp;/g, '&').trim();
+    return PATH_RE.test(raw) && /\.md$|^(?:\.{1,2}\/)*openspec\/changes\/[\w.-]+\/$/.test(raw)
+      ? `<code class="link" data-path="${esc(raw)}" data-base="${esc(base)}">${inner}</code>` : m;
+  });
+}
+
+function resolveRel(base, rel) {
+  if (/^(brainstorms|designs|openspec)\//.test(rel)) return rel;
+  const parts = base.split('/').slice(0, -1);
+  for (const seg of rel.split('/')) {
+    if (seg === '..') parts.pop(); else if (seg !== '.' && seg !== '') parts.push(seg);
+  }
+  return parts.join('/') + (rel.endsWith('/') ? '/' : '');
+}
+
+function openPath(p) {
+  const ch = /^openspec\/changes\/(?:archive\/)?([\w.-]+)\/(.*)$/.exec(p);
+  if (ch) {
+    const c = S.changes.find((x) => x.name === ch[1]);
+    if (c) { location.hash = 'change/' + encodeURIComponent(c.name) + (ch[2] && ch[2].endsWith('.md') ? '/' + encodeURIComponent(p) : ''); return; }
+  }
+  if (p.startsWith('openspec/specs/')) { location.hash = 'spec/' + encodeURIComponent(p); return; }
+  if (S.brainstorms.some((b) => b.path === p)) { location.hash = 'todo/' + encodeURIComponent(p); return; }
+  location.hash = 'file/' + encodeURIComponent(p);
+}
+
+function bindLinks(root, base) {
+  root.querySelectorAll('code.link').forEach((el) => el.addEventListener('click', () => openPath(resolveRel(el.dataset.base || base, el.dataset.path))));
+  root.querySelectorAll('a[href]').forEach((a) => {
+    const href = a.getAttribute('href');
+    if (/^(https?:|#|mailto:)/.test(href) || !/\.md(#.*)?$/.test(href)) return;
+    a.classList.add('link');
+    a.addEventListener('click', (e) => { e.preventDefault(); openPath(resolveRel(base, href.replace(/#.*$/, ''))); });
+  });
+}
+
+window.addEventListener('hashchange', route);
+$('#q').addEventListener('input', () => route());
+$('#refresh').addEventListener('click', load);
+load();
+</script>
+</body>
+</html>

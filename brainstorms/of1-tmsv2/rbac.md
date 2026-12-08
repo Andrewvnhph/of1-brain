@@ -1,0 +1,101 @@
+## TODO (dev)
+- [ ] Lên mô hình phân quyền app, kết hợp TODO tạo company (`company.md`)
+    - [ ] Nghiên cứu cách các hệ thống trên thế giới quản lý account và phân quyền account vào nhiều company
+    - [ ] Phân quyền cho account dựa trên role
+    - [ ] Role có 1 list các rule (permission) được detect, dùng chung toàn hệ thống; quản lý của từng company dùng role chung này để gán cho user, hoặc custom lại role theo company
+    - [ ] 1 account có nhiều role → hệ thống tính toán merge, lấy quyền cao nhất
+    - [ ] Phân quyền chia làm 3 loại:
+        - [ ] Phân quyền màn hình + chức năng (đang phân tích)
+        - [ ] Phân quyền theo bảng (chưa phân tích → các cột nào được phép xem)
+        - [ ] (loại 3 — dev chưa nêu)
+    - [ ] Tổ chức: Company → Department → Group, role gán cho Group — có phải mô hình chung cho quản lý?
+    - [ ] Phân tích thiết kế theo bảng thuật ngữ dev (Tenant, Đơn vị tổ chức, Chi nhánh làm việc, User, Loại user, Nhóm, Role, System role, Quyền trực tiếp, Resource, Action, Permission, Scope, Field group)
+    - [ ] Trả lời câu hỏi mở (AI ghi theo yêu cầu dev 2026-12-08; chi tiết ở `designs/of1-tmsv2/rbac.md` §mục ghi kèm; *gợi ý* = đề xuất của AI) — ghi câu trả lời ngay sau mỗi dòng
+        - **Kiến trúc quyền**
+            - [ ] Q37 (§18.9) Cách A: tính quyền lúc chạy + cache, không bảng quyền theo account · hay B: bảng `security_account_app_permission` + 4 guardrail? — *gợi ý A*
+            - [ ] Q33 (§18.3, chỉ khi B) Sửa role mẫu: tự đồng bộ cho mọi account hay bấm nút? — *gợi ý tự động*
+            - [ ] Q34 (§18.4) Group tầng công ty: E1 lưu 1 lần ở công ty, chi nhánh kế thừa · hay E2 nhân bản từng chi nhánh? — *gợi ý E1*
+            - [ ] Q35 (§18.7) Ngoài group, có áp role mẫu trực tiếp cho 1 account không? — *gợi ý không (đã có override)*
+            - [ ] Q36 (§19) 1 group gắn nhiều role (N–N) hay chỉ 1 role? — *gợi ý N–N, mặc định 1 role chính*
+        - **Quyền theo app (viewScope / isWrite / writeScope / isPrint / isExport)**
+            - [ ] Q29 (§17.5) Action nghiệp vụ (ghép chuyến, duyệt, huỷ, khoá) tính vào `isWrite` hay thêm cờ riêng (vd `isApprove`)?
+            - [ ] Q30 (§17.5) `isWrite` gồm cả xoá, hay tách `isDelete`?
+            - [ ] Q31 (§17.5) Account bên ngoài dùng scope riêng `ASSIGNED` / `PARTNER`? — *gợi ý có*
+            - [ ] Q27 (§16.7) Nhóm cột chỉ "xem", hay tách "xem" / "sửa"?
+            - [ ] Q28 (§16.7) Cột bị ẩn: bỏ hẳn khỏi grid hay hiện "***"? — *gợi ý bỏ hẳn*
+        - **Scope + Group**
+            - [ ] Q23 (§14.4) GROUP nằm trong thang scope ⇒ nhóm dữ liệu nằm trọn 1 phòng (G-A) — xác nhận?
+            - [ ] Q8 (§10.2) Group có nhận thành viên phòng khác không? (nhóm dữ liệu: không nếu G-A; nhóm phân quyền: có)
+            - [ ] Q10 (§10.2) Phòng ban thuộc công ty hay chi nhánh? Có phòng con (tổ) không?
+            - [ ] Q24 (§14.5) Thành viên thường thấy row cả nhóm, hay chỉ trưởng nhóm?
+            - [ ] Q25 (§14.5) Người chuyển nhóm: row cũ ở lại nhóm cũ hay đi theo người? — *gợi ý ở lại*
+            - [ ] Q26 (§14.7) Tạo dữ liệu khi chưa có nhóm dữ liệu chính: T1 bắt buộc · T2 cho trống + cảnh báo? — *gợi ý T2*
+            - [ ] Q20 (§14.3) Bản ghi có "người phụ trách" khác người tạo không (cần `owner_account_id` + `assign`)?
+            - [ ] Q21 (§14.3) Phase 1 có cần lọc theo khách hàng / tuyến / khu vực / đội xe không?
+            - [ ] Q22 (§14.3) Có duyệt theo hạn mức giá trị không?
+        - **Tổ chức + quản lý**
+            - [ ] Q15 (§12) Giám đốc có kiêm quyền quản trị user không, hay tách hẳn? — *gợi ý tách*
+            - [ ] Q16 (§12) Có chế độ làm việc "Toàn công ty" cho giám đốc không?
+        - **Danh mục app**
+            - [ ] Q17 (§13.10) Danh sách app / action nghiệp vụ đúng BeeTrans chưa? Thêm kho bãi, container, hải quan?
+            - [ ] Q18 (§13.10) Tách module `fleet`, `master` hay gộp vào `tms`?
+            - [ ] Q19 (§13.10) Báo cáo: 1 quyền chung hay mỗi báo cáo 1 quyền?
+        - **Account (nội bộ / bên ngoài / tài xế)**
+            - [ ] Q11 (§11.5) Tách 2 trục `category` INTERNAL/EXTERNAL + `user_type` EMPLOYEE/DRIVER/PARTNER? — *gợi ý có*
+            - [ ] Q12 (§11.5) Tài xế đăng nhập bằng gì (SĐT + OTP / username / email)? Có qua Keycloak không?
+            - [ ] Q13 (§11.5) Nhân viên đối tác có cần phân biệt khách hàng / nhà xe ở account không?
+            - [ ] Q14 (§11.7) Admin đối tác có tự tạo account cho nhân viên / tài xế của họ không?
+            - [ ] Q7 (§9.5) Lái xe / nhà xe dùng app nào (phần lớn đã trả lời qua Q11–Q14)
+        - Đã chốt: Q1 · Q2 · Q3 (`OWN<GROUP<DEPARTMENT<BRANCH<COMPANY<ORGANIZATION`) · Q4 · Q5 · Q6 (nhóm cột theo app) · Q9 = Q32 (cho phép override)
+
+## Summary (AI)
+<!-- AI điền ngay dưới TODO sau khi chạy pipeline. Dev không sửa tay. -->
+
+| TODO | design | openspecs | code | review | status |
+|---|---|---|---|---|---|
+| Mô hình phân quyền đa công ty (RBAC) + kết hợp cây company | `../../designs/of1-tmsv2/rbac.md` ✓ (research 10 hệ thống + model) | `openspec/changes/rbac/` ✓ (proposal / spec 14 requirements / design / tasks) | ⏸ chưa làm — chờ dev duyệt spec + chạy `/opsx:apply` (RED: product code) | — | in-progress — ⚠️ openspec cần viết lại theo model v3 (design §9–§14) sau khi dev trả lời Q6–Q22 |
+
+- research: GitHub, Auth0 / Keycloak Organizations, AWS IAM, Azure RBAC, GCP IAM, Salesforce, Dynamics 365, Odoo, NetSuite, Zanzibar → chọn: 1 account + membership theo company; catalog quyền do code khai báo; role hệ thống read-only + role công ty clone; gán theo node có kế thừa xuống cây. / EN: industry-standard multi-tenant RBAC adopted.
+- decision: permission khai báo trong code (enum), sync lúc khởi động; quyền bị bỏ → `deprecated`; `@RpcMethod(permission)` không có trong catalog → app không chạy. / EN: code-declared catalog, fail-fast.
+- decision: role hệ thống `company_id NULL` (chỉ platform admin sửa, admin công ty chỉ xem + nhân bản); role custom thuộc 1 node company, dùng ở node đó + cây con. / EN: system vs company-owned roles.
+- decision: gán role có `include_children` → quyền kế thừa ORGANIZATION → COMPANY → BRANCH (dùng `parent_path` của `company-hierarchy`). / EN: tree-inherited assignments.
+- decision: chống leo thang (không gán quyền mình không có), chặn gỡ admin cuối, partner chỉ nhận role PARTNER. / EN: anti-escalation, last-admin guard, partner audience.
+- decision: enforcement ở `RpcDispatcher` → `PERMISSION_DENIED`; platform admin (`tms-platform-admin`) bỏ qua. / EN: enforced in dispatcher.
+- assumption A1: "rule được detect" = khai báo trong code + kiểm tra lúc khởi động. / EN: detect = startup sync + verification.
+- decision (dev 2026-12-07): tuỳ biến role = clone rồi độc lập, có diff với role gốc để áp dụng tay. / EN: clone-and-diverge confirmed.
+- decision (dev 2026-12-07): role hệ thống không seed — platform admin tự nhập trên UI (tab Hệ thống); admin công ty chỉ xem + nhân bản. / EN: system roles entered by the dev in the UI, no seed.
+- decision (dev 2026-12-08): 1 account nhiều role → merge = hợp (union), chỉ có quyền "cho", không có "cấm" → role nào cho là có, role hẹp không làm giảm role rộng; gộp cả role gán trực tiếp + kế thừa từ node cha. Phase 2 data scope: lấy scope lớn nhất. Có RPC `getEffectivePermissions` + tab "Quyền thực tế" cho biết quyền đến từ role nào. / EN: grant-only union merge, highest wins; explain view of source roles.
+- decision (dev 2026-12-08): phân quyền 3 loại, dùng chung catalog / role / merge, khác `kind`: (1) màn hình + chức năng (`SCREEN` / `ACTION`) → nằm trong change `rbac`; màn không khai báo quyền = ai cũng thấy; ma trận role nhóm Module → Màn hình → chức năng. (2) theo cột (`FIELD`) → phân tích sơ bộ ở design §3.7 (mặc định thấy hết, chỉ "nhóm cột nhạy cảm" cần quyền, che ở BE), làm change riêng `rbac-field` khi dev phân tích xong. / EN: 3 permission kinds sharing one model; screen+function in this change, columns in a later change.
+- assumption A7: dev nói 3 loại nhưng mới nêu 2 → giả định loại 3 = theo dòng dữ liệu (data scope: của mình / công ty / cả cây), phase 2 — chờ dev xác nhận. / EN: 3rd kind assumed to be row-level data scope.
+- analysis (2026-12-08): đối chiếu thuật ngữ dev → design §9. 3 loại = Permission (`module.resource:action`) · Field group (cột) · Scope (dòng) — khớp A7. / EN: glossary analysed in design §9.
+- gap → v2: thêm Phòng ban (`DEPARTMENT`), `user_type` INTERNAL/DRIVER/CARRIER, Nhóm + gán role cho nhóm, quyền trực tiếp, scope `OWN<DEPARTMENT<BRANCH<COMPANY` lên lõi (tính từ chi nhánh làm việc, lấy lớn nhất khi merge), đổi tên quyền `vehicle:edit` → `tms.vehicle:update`, bỏ `kind = SCREEN` (màn hình dùng `<resource>:view`). / EN: v2 adds departments, user types, groups, direct permissions, core scope; renames permissions; drops SCREEN kind.
+- ~~conflict: System role không sửa/xoá vs "tự input"~~ → dev chốt SYSTEM + CUSTOM.
+- conflict: Tenant có DB riêng vs tmsv2 hiện 1 DB → RBAC đặt trong DB tenant, tách DB = change hạ tầng riêng `tenant-db`. / EN: tenant DB split is a separate infra change.
+- ~~open: Q1 tenant DB · Q4 tầng system role~~ (dev trả lời 08/12) · Q2/Q5 → thay bằng Q8–Q10.
+- decision (dev 2026-12-08): role chỉ 2 loại `SYSTEM` (hệ thống khởi tạo, vd Super Admin, không sửa/xoá) + `CUSTOM` (admin tự tạo/sửa, clone được) — bỏ `SHARED`. / EN: two role types only.
+- decision (dev 2026-12-08): tenant DB riêng chưa cần tính → RBAC trên 1 DB hiện tại. / EN: tenant DB out of scope.
+- analysis (2026-12-08): Company → Department → Group → Role là mô hình phổ biến (Dynamics 365 BU → Team → Role; SAP Org Unit → Position; Keycloak group; AD/Okta group-based) → design §10. Đề xuất: Department = bảng riêng `core_department` (không phải node cây công ty), Group thuộc Department nhưng nhận thành viên phòng khác, role chỉ gán cho Group, scope `DEPARTMENT` theo phòng ban của user. / EN: common pattern; proposals in design §10.
+- open: Q8 thành viên group từ phòng khác · Q9 giữ quyền trực tiếp · Q10 department thuộc company/branch, có phòng con · Q3 · Q6 · Q7.
+- assumption A3: `include_children` mặc định `false`. A6: platform admin = Keycloak realm role `tms-platform-admin`.
+- out of scope (phase 2): data scope (công ty mẹ xem data con), role có hạn, phê duyệt, audit log. / EN: data scope etc. deferred.
+- dependency: cần `ai/company-hierarchy` (`parent_path`) → nhánh `ai/rbac` tách từ đó. / EN: branch off company-hierarchy.
+- next: chờ dev duyệt để bắt đầu code (`ai/rbac` từ `ai/company-hierarchy`, `/opsx:apply`). / EN: waiting for approval to start coding.
+- reopen (dev 2026-12-08): dev yêu cầu **phân tích lại Account** (đang chờ dev nêu hướng). Input mới: `../../designs/of1-tmsv2/research-department.md` (8 hệ thống: phòng ban = bảng riêng, 1 trưởng phòng, membership `is_primary`) — khác G4 hiện tại (`department_id` nằm trên `core_account_company`). / EN: account model reopened; department research is new input and conflicts with G4.
+- analysis (2026-12-08) loại account → design §11: `INTERNAL / EXTERNAL` hợp lý (khớp `isPartner` + Entra / Salesforce / Odoo), nhưng tách 2 trục: `category` INTERNAL / EXTERNAL (EXTERNAL ⇔ có `partner_id`) + `user_type` EMPLOYEE / DRIVER / PARTNER — DRIVER có thể nội bộ (xe nhà) hoặc ngoài (nhà xe). Thêm scope `ASSIGNED` + `PARTNER`. Chờ dev Q11–Q13. / EN: two axes, driver on both sides; waiting for Q11–Q13.
+- design (2026-12-08) cấu trúc v3 → design §11.6: `core_account` (category, user_type, company_id, partner_id) · `core_account_company` (chi nhánh làm việc + `department_id`) · `core_department` · group có `category` (+ department / partner) · role có `category` + `user_types` · scope INTERNAL `OWN<DEPARTMENT<BRANCH<COMPANY`, EXTERNAL `ASSIGNED<PARTNER`. Bỏ `core_department_member`. / EN: overall structure v3 drafted.
+- research (2026-12-08) phần mềm vận tải (OTM, SAP TM, Samsara / Motive, TMW / McLeod, Transporeon / project44, Uber Freight, TMS VN) → design §11.7: 3 kênh (web / app tài xế / portal đối tác); tài xế = hồ sơ nghiệp vụ, quyền cố định theo app, đăng nhập không cần email; đối tác tự quản user. Điều chỉnh v3: category của DRIVER suy từ đội xe, DRIVER chỉ role SYSTEM `DRIVER_APP`, thêm `PARTNER_ADMIN`. Q14 mới. / EN: transport-software patterns folded into v3.
+- decision (dev 2026-12-08): giám đốc / quản lý / admin = Group + Role như mọi người, khác ở tầng đặt nhóm + độ rộng scope; tách quyền nghiệp vụ và quyền quản trị; group tầng Company áp mọi chi nhánh (bỏ `include_children`); `manager_account_id` chỉ để duyệt, không sinh quyền → design §12. Q3 chốt `OWN<DEPARTMENT<BRANCH<COMPANY`. / EN: management layers recorded in design §12.
+- analysis (2026-12-08): danh mục quyền setup được → design §13: mỗi role setup permission + scope + field group; action chuẩn + nghiệp vụ cho module `tms` / `fleet` / `master` / `core`; field group `revenue` `cost` `margin` `pii` `bank`; 16 role mẫu; quy tắc ma trận MX1–MX5. / EN: configurable permission catalog drafted in §13.
+- analysis (2026-12-08): scope + loại action → design §14. Scope: bậc thang `OWN < DEPARTMENT < (DEPARTMENT_TREE) < BRANCH < COMPANY < (ORGANIZATION)`, ngoài bậc thang `GROUP` / `SUBORDINATE` / `SHARED` / `ATTRIBUTE`, EXTERNAL `ASSIGNED` / `PARTNER`. Đề xuất phase 1 = bậc thang 1 giá trị, `OWN` = mình tạo hoặc mình phụ trách. Action: ngoài CRUD + export còn import, print, bulk_update, vòng đời (confirm/approve/reject/cancel/lock/unlock/reopen), assign, share, history, manage_view, override, hạn mức duyệt. / EN: scope options and action types analysed in §14.
+- open: Q6 · Q7 · Q8 · Q9 · Q10 · Q11–Q14 · Q15 giám đốc có quyền quản trị? · Q16 chế độ "Toàn công ty" · Q17 danh sách resource/action · Q18 tách module `fleet`/`master` · Q19 quyền báo cáo · Q20 người phụ trách ≠ người tạo · Q21 scope GROUP/ATTRIBUTE phase 1 · Q22 duyệt theo hạn mức · Q23 GROUP là bậc scope (G-A) hay tổ = phòng con, group chỉ phân quyền (G-B, khuyến nghị) — design §14.4 · Q24 thành viên thường có thấy row cả nhóm · Q25 chuyển nhóm: row ở lại hay đi theo người.
+- analysis (2026-12-08): trưởng nhóm chỉ thấy row nhóm mình → design §14.5: đóng dấu `group_id` lúc tạo (R1, khuyến nghị) + `security_group.owns_data` + `security_group_member.is_primary/is_leader`; WHERE `group_id IN (nhóm mình lãnh đạo) OR row của mình`. / EN: group-lead scope computation in §14.5.
+- analysis (2026-12-08): cột trên bản ghi → design §14.6: khuyến nghị đủ 4 cột `company_id` · `owner_account_id` (hoặc `created_by_account_id` nếu Q20 = không) · `department_id` · `group_id` qua base class `OwnedEntity`; chỉ dữ liệu giao dịch, danh mục giữ `CompanyEntity`, bản ghi con theo cha. Bỏ `department_id` chỉ được khi nhóm nằm trọn trong phòng + mọi user có nhóm + nhóm không đổi phòng. / EN: keep four columns; dropping department_id only under strict conditions.
+- analysis (2026-12-08): user bắt buộc có group? → design §14.7: truy cập app **bắt buộc ≥ 1 group** tại chi nhánh làm việc (không có → trang "Chưa được phân quyền"); tạo dữ liệu cần group dữ liệu chính — khuyến nghị T2 cho `group_id` NULL + cảnh báo ở UI. Ngoại lệ: Super Admin seed, platform admin bypass, DRIVER nhận `DRIVER_APP` theo `user_type`. Q26 T1/T2. / EN: app access needs a group; group on created rows may be null.
+- design (2026-12-08): quyền read / write lưu + tính → design §15: định nghĩa trong code → `security_permission`; role ↔ permission + `scope` ở `security_role_permission`; gán qua group; kết quả merge (MAX scope) cache backend theo `(account, chi nhánh)`, FE chỉ có bản sao để ẩn UI, không vào JWT. Read = check permission ở `RpcDispatcher` + WHERE scope trong search / getById / export; write = nạp row với scope của chính action, cột phạm vi chỉ đổi qua `assign`, bulk áp scope cả tập. / EN: storage and computation of read/write in §15.
+- decision (dev 2026-12-08): phân quyền cột **tuỳ chọn trên role theo từng app**; nhóm cột **khai báo theo bảng của app** (trả lời Q6 — không dùng chung); app có khai báo → cột trong nhóm ẩn mặc định, phải cấp mới xem; quyền nhóm cột **độc lập** với action / scope, merge = hợp. Lưu `security_field_group (app_id, code, columns)` + `security_role_field_group`; bỏ `kind = FIELD`. → design §16 (thay §3.7, §13.7). Q27 xem/sửa tách riêng? · Q28 ẩn hẳn hay "***". / EN: per-app optional column groups, hidden by default, evaluated independently.
+- decision (dev 2026-12-08): quyền = **1 dòng / (role, app)**: `viewScope`, `isWrite`, `writeScope` (chỉ khi isWrite), `isPrint`, `isExport`; scope `OWN < GROUP < DEPARTMENT < BRANCH < COMPANY < ORGANIZATION`; `writeScope ≤ viewScope`. Nhiều group → merge lấy cao nhất từng thuộc tính (MAX scope, OR cờ). Lưu `security_role_app` (thay `security_role_permission` + catalog action). → design §17 (thay §13.1–13.2, §15.1–15.4). GROUP trong bậc thang ⇒ nhóm dữ liệu nằm trọn 1 phòng (Q23 → G-A). Q29 action nghiệp vụ · Q30 xoá tách riêng? · Q31 scope EXTERNAL. / EN: per-app access row with view/write scopes and print/export flags; merged highest per attribute.
+- decision (dev 2026-12-08): **role chỉ là template**; quyền thực tế tính sẵn + lưu `security_account_app_permission` (extends `CompanyEntity`, unique `company_id, account_id, app_id`, `source` TEMPLATE/CUSTOM, `source_role_ids`). Recompute (merge MAX) khi đổi thành viên group / role của group; sửa template không tự lan (nút Đồng bộ); kiểm tra quyền chỉ đọc 1 bảng. Giống of1-platform `UserAppFeatureTemplate → UserAppFeature` nhưng merge nhiều template. → design §18. Q32 sửa tay từng account · Q33 đồng bộ template tay/tự động · Q34 row tầng công ty kế thừa (E1) / nhân bản (E2) · Q35 áp template trực tiếp cho account. / EN: roles are templates; effective access materialized per account and company.
+- analysis (2026-12-08): có nên lưu quyền theo account? → design §18.8: **nên, kèm 4 điều kiện** — GR1 sửa template tự đồng bộ (Q33 → tự động), GR2 quyền sửa tay vào bảng override riêng (`reason`, `expires_at`, chỉ cộng thêm) để bảng quyền luôn tính lại được, GR3 dọn quyền khi rời company / khoá account, GR4 job đối soát hằng đêm. Rủi ro chính = thu hồi quyền sót, không phải hiệu năng. / EN: materialize with 4 guardrails.
+- design (2026-12-08): quan hệ Group ↔ Role → design §19: N–N qua `security_group_role`; group = "ai" + quyết định `company_id` của quyền, role = template "được làm gì"; role CUSTOM chỉ dùng trong công ty sở hữu; cùng category; chống leo thang khi gán; group có thể không có role (tổ dữ liệu); mọi thay đổi → recompute. Q36 N–N hay 1 group = 1 role. / EN: group–role relationship in §19.
+- analysis (2026-12-08): bỏ bảng quyền theo account = cách **A** (tính lúc chạy), không phải B → design §18.9. Sau GR1–GR4 bảng của B chỉ là cache lưu DB → **khuyến nghị A** (+ `security_account_app_override` nếu cần ngoại lệ); B chỉ khi cần query SQL trực tiếp / giữ cấu trúc of1-platform. Q37 A hay B. / EN: dropping the table is option A; now recommended.
+- decision (dev 2026-12-08): **Q32 = cho phép** quyền ngoại lệ từng account (chốt luôn Q9) → `security_account_app_override` (extends `CompanyEntity`): chỉ cộng thêm, bắt buộc `reason`, `expires_at` mặc định +30 ngày, thu hồi khi rời company / khoá, cần `core.override:manage`, màn "Quyền ngoại lệ" để rà. Thay `security_direct_permission`. → design §18.10. / EN: per-account overrides allowed, additive, with reason and expiry.

@@ -16,7 +16,7 @@
 | GeoPage UI + CoreGeoService — country/province/ward/location tabs + CoreLocationServiceIT 8 cases | — | — | branch `ai/geo-foundation` · HEAD `7c48b1c` · 12 files · `CoreGeoService` (searchCountries/Provinces/Wards) + `GeoPage` tab switcher + 4 list views + `DbEntityList`/`AppComponent` base + `CoreLocationServiceIT` integration test | build ✅ | ✅ **done** |
 | Build fix: port missing wbootstrap deps (calendar, graphic, lexical stub, JsonView, scss) + react-window/marked/dompurify/popperjs install + CoreGeoService Groovy SQL scripts (CountrySearchSql/ProvinceSearchSql/WardSearchSql) + `exportsPresence: warn` for Bootstrap ESM linking | — | — | branch `ai/geo-foundation` · HEAD `16863d9` · 31 files | build ✅ | ✅ **done** |
 
-**Deliverables** (branch `ai/xuong-phim-ai`, project `/Users/admin/OF1/forgejo/of1-tmsv2/`):
+**Deliverables** (branch `ai/xuong-phim-ai`, project `/c/OF1/forgejo/of1-tms-platform/of1-tms/`):
 
 **Liquibase migrations** (`module/core/src/main/resources/db/changelog/changes/`):
 - `20261119093432-core-tables.yaml` — `core_account`, `core_company`, `core_account_company`

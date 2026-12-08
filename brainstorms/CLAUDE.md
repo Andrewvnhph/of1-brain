@@ -8,6 +8,17 @@ The dev only:
 
 The AI runs **everything else automatically**.
 
+## Explanation language — bilingual / Ngôn ngữ giải thích — song ngữ (HARD RULE)
+
+- Every explanation the AI gives the dev (chat replies, root-cause analysis, Summary notes,
+  design rationale) is **bilingual Vietnamese + English**.
+  Mọi phần giải thích AI gửi dev (trả lời chat, phân tích nguyên nhân, ghi chú Summary,
+  lý do thiết kế) đều phải **song ngữ Việt + Anh**.
+- Format: Vietnamese first, English right after (same paragraph/bullet, or a `EN:` line).
+  Định dạng: tiếng Việt trước, tiếng Anh ngay sau (cùng đoạn/bullet, hoặc dòng `EN:`).
+- Do NOT translate code, commands, paths, file names, identifiers, or log/error output.
+  KHÔNG dịch code, lệnh, path, tên file, identifier, hay output log/lỗi.
+
 ## Edit scope (user ↔ AI)
 
 - User prompts **only** create/edit files inside `brainstorms/`. Every other directory

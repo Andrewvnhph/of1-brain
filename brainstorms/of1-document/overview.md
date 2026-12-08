@@ -15,6 +15,7 @@
 
 | # | TODO (tóm tắt) | Scope | Branch · PR | Thời gian | Duration | Outcome |
 |---|---|---|---|---|---|---|
+| 3 | **DMS ingest client unit test** — `DocumentIngestClient` (RestClient + MultipartBodyBuilder) + 11 unit test MockRestServiceServer (request shape, byte-for-byte 8 PDF thật, 401/500, validate) + live test gated env | `s3,tms` | `ai/dms-ingest-client` · chưa commit/PR | 2026-12-01 → — | — | ⏳ chờ commit + PR |
 | 2 | **Liquibase + credential cleanup + gradle centralize** — `DocumentJpaConfiguration @Primary`; master changelog + `document_log` test changeset; move hardcoded credentials sang `${env.*}`; centralize dep versions + Nexus repo; `release/build.gradle` add `opencsv:5.9` + `commons-text:1.11.0` (fix Liquibase `NoClassDefFoundError`); `env.sh` template; remove of1-platform from tools.sh build chain | `build,security,db` | `ai/liquibase-integration` · merge `1cf941d02c` (no PR — direct merge) | 2026-11-12 → 2026-11-12 | **~1 ngày** (12 commits) | ✅ merged → develop |
 | 1 | **Xlsx readonly viewer thay Office Online** — ExcelJS parse style + SheetJS SSF numFmt + React renderer; fidelity ~90%; multi-sheet tabs, zoom, drag range selection, copy clipboard, download; Univer prototype rollback | `+ui,xlsx,s3` | `ai/xlsx-viewer` · merged | — | — | ✅ merged → develop |
 

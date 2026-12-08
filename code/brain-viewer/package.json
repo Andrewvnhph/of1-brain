@@ -1,0 +1,9 @@
+{
+  "name": "brain-viewer",
+  "private": true,
+  "description": "Local page to browse brainstorm TODOs and OpenSpec changes/specs of of1-brain",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test test/parse.test.js test/server.test.js"
+  }
+}
