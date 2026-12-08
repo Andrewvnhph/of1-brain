@@ -15,6 +15,7 @@
 - TODO cross-cutting (không thuộc module nào) → `[overview]`.
 
 ## TODO (dev)
+- [ ] [bill,+ui] VGrid: chỉ mount editor cho ô đang chọn — các ô khác hiện chữ thường (giống Excel), giảm số component mount mỗi lần cuộn (hiện 40 cột editor trong TMSBillListV2). Đồng bộ tmsv2.
 - [x] Commit hết code of1-tms và of1-tmsv2 ✅ of1-tms `09672cc7ff` (thay đổi dev còn dở); tmsv2 đã sạch
 - [x] [bill] Rollback footer 1 hàng (giữ bố cục cũ, nút chức năng ở giữa); giảm size chữ số thẻ request-trip ✅ of1-tms revert `cacfeba52b` + `e6ceced5a1`
 - [x] [bill,+ui] Bỏ khoảng trắng dưới thanh Total; thông tin tổng hợp chân trang thiết kế gọn lại ✅ of1-tms `a494539820` (VGrid) + `615c1d218c` (footer 1 hàng) + tmsv2 `d1e5f77` (merge `ai/vgrid-company` `857fd1d`)
@@ -155,6 +156,7 @@
 | TODO | module | design | openspecs | code | review | status |
 |---|---|---|---|---|---|---|
 | Cols: thanh kéo độ mờ border ô | `+ui` | — | — | of1-tms `ai/tms-search-box-compact` `601e7847e5` (pushed): `view/BorderOpacity.ts` (đọc / lưu % trong localStorage `of1-tms-vgrid-border-opacity`, mặc định 100, phát event cho mọi grid) · modal **Columns Control** thêm dòng **Cell borders** (range 0–100, bước 5) · `VGrid` gán `--grid-border-alpha` lên gốc `.of1-tms-v-grid` · stylesheet: `--grid-cell-border` / `--grid-col-border` = `color-mix(... var(--grid-border-alpha, 100%), transparent)` (sáng + tối). tmsv2 `ai/vgrid-sync` `18f0985` (pushed, prefix `of1-v-grid`) → merge `ai/vgrid-company` `92568e9` | of1-tms test:v2 114/114 · tsc 81 = baseline · dev-build ✓ · tmsv2 vitest 176/176 · tsc ui 28 (không lỗi ở file mới) · host build ✓ · **chưa thử trên UI thật** | done (pushed, chờ dev review) |
+| VGrid: chỉ mount editor ô đang chọn (Excel-like) | `bill,+ui` | `../../designs/of1-tms/vgrid-active-cell-editor.md` | `../../openspec/changes/vgrid-active-cell-editor/` | — (chưa code, theo yêu cầu dev) · `editorMount: 'active'` opt-in, `ActiveCellTracker`, blur trước unmount; assumption: 1 click = chọn + sửa, checkbox luôn mount, rời grid giữ ô active | — | 📝 **design + spec xong, chờ dev duyệt để code** |
 | Rollback footer 1 hàng + chữ số thẻ nhỏ hơn | `bill` | §36.4 | — | revert `cacfeba52b` (của `615c1d218c`) + `e6ceced5a1`: `UITMSBillRequestTripSummary.countFontSize` (mặc định 1.2em → list cũ không đổi), V2 truyền `1em` | test:v2 113/113 (red→green) · tsc 81 · dev-build ✓ | ✅ **done** |
 | Bỏ khoảng trắng dưới Total + footer gọn 1 hàng | `bill,+ui` | `../../designs/of1-tms/tms-bill-list-v2.md` §36.1–36.2 | — | of1-tms `a494539820` (`tableScrollAreaHeight`: bỏ 12px dành cho scrollbar ngang — scrollbar nằm trong data grid) + `615c1d218c` (`TMSBillListV2PageControl`: plan filter + chip `RequestTripChips` bên trái, action nhỏ bên phải, `.scss` mới) · nhánh **mới** `ai/vgrid-footer-filter-counts` (pushed, cần MR) | test:v2 113/113 (red→green) · tsc 81 · dev-build ✓ · tmsv2 vitest 174/174 · tsc 28 · host build ✓ | ✅ **done** |
 | Filter cột: đếm rec + sort A→Z / # | `+ui` | §36.3 | — | `filterValueCounts` (ValueListFilterLogic), toggle `[A→Z][#]`, (Blanks) luôn đầu; tmsv2 `d1e5f77` → merge `857fd1d` | như trên | ✅ **done** |
