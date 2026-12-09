@@ -229,3 +229,8 @@ Nhiều cột (TMSBillListV2 ~60) → khó tìm. Nút **Find col** trên toolbar
 - Nháy: `<style>` tạm scoped theo `data-vgrid-flash` trên root của grid, 1.6s, keyframes `*-col-flash` — không re-render, ô render thêm khi đang cuộn cũng nháy.
 - Test `__tests__/ColumnFinder.test.ts` (5) red→green; of1-tms 172/172, tsc 81, dev-build ✓; tmsv2 vitest 146/146, tsc 28/37, host build ✓.
 EN: toolbar "Find col" / Ctrl+Shift+F: accent-insensitive column search; picking a column shows it if hidden, scrolls it to the middle and flashes header + cells for 1.6s. Core change, ported to tmsv2.
+
+### 7.16 Nút Editor vào dropdown Views / Editor toggle in the Views dropdown (`5301766ce6`; tmsv2 synced)
+
+Toolbar gọn hơn: `TableViewModePlugin` / `TableAggregationViewModePlugin` bỏ `createToolbarViewControl`; `RecordEditorControl` render trong `createViewDropdownItem` (trên Summary), kiểu hàng full-width như Summary. Khung `view-plugin-btns` chỉ render khi plugin có nút (khung rỗng vẫn vẽ vạch chia `.grid-tools`). Test `__tests__/ToolbarViews.test.ts` (2); of1-tms 174/174, tsc 81, dev-build ✓; tmsv2 148/148, tsc 28/37, host build ✓.
+EN: the Editor toggle moved from its own toolbar button into the Views dropdown, above Summary; core change, ported to tmsv2.
