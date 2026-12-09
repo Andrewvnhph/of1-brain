@@ -204,3 +204,8 @@ EN: the whole-cell link took every click, so the editor never opened.
 - Chỉ đổi config TMS (không đổi lõi grid) → không port tmsv2. of1-tms `pnpm test:v2` 162/162 · tsc 81 · `dev-build` ✓.
 - **Cập nhật / Update (`b6ab75b80d`, tmsv2 port):** dev yêu cầu thống nhất → `FieldConfig.cellEndOnHover?: boolean`: `true` → grid tự bọc `renderCellEnd` trong `HOVER_ACTIONS_CLASS` (hiện khi hover dòng, nổi ở cuối ô như rowActions); `false`/không đặt → nằm trực tiếp trong ô (như cũ). Không render gì → không có pill rỗng. `sender/receiverAddress` dùng `cellEndOnHover: true`, không tự bọc class nữa.
   EN: `cellEndOnHover` — the grid wraps renderCellEnd in the hover pill; columns no longer use HOVER_ACTIONS_CLASS themselves.
+
+### 7.12 Fill up (`bc5db62628`; tmsv2 port)
+
+Dev yêu cầu fill-down kéo lên được. Fill handle kéo **cả hai chiều**: thả trên dòng dưới nguồn → fill down, trên dòng phía trên → fill up, ngoài vùng dòng → không fill. Helper thuần `FillDown.ts`: `fillTargetRows(source, target)` (gần nguồn trước) + `fillOverlayRange` (overlay dưới / trên ô nguồn; ước theo chiều cao dòng khi ô đích bị virtualize). `_applyFillDown` → `_applyFill`: cùng quy tắc cho 2 chiều (LOCK_FIELDS → `isEditable` → `fillDownGuard`, báo dòng bỏ qua, `onInputChange` từng dòng). Tên API giữ `fillDown*` (`fillDownFields`, `fillDownGuard`…) để không vỡ config.
+EN: the fill handle drags both ways (down / up) with the same skip rules; API names kept.
