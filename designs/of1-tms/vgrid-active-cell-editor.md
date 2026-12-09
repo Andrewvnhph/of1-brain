@@ -209,3 +209,8 @@ EN: the whole-cell link took every click, so the editor never opened.
 
 Dev yêu cầu fill-down kéo lên được. Fill handle kéo **cả hai chiều**: thả trên dòng dưới nguồn → fill down, trên dòng phía trên → fill up, ngoài vùng dòng → không fill. Helper thuần `FillDown.ts`: `fillTargetRows(source, target)` (gần nguồn trước) + `fillOverlayRange` (overlay dưới / trên ô nguồn; ước theo chiều cao dòng khi ô đích bị virtualize). `_applyFillDown` → `_applyFill`: cùng quy tắc cho 2 chiều (LOCK_FIELDS → `isEditable` → `fillDownGuard`, báo dòng bỏ qua, `onInputChange` từng dòng). Tên API giữ `fillDown*` (`fillDownFields`, `fillDownGuard`…) để không vỡ config.
 EN: the fill handle drags both ways (down / up) with the same skip rules; API names kept.
+
+### 7.13 Gom test vào `__tests__` / Tests moved into `__tests__` (`0de5a8f58d`)
+
+Dev yêu cầu gom file test cho gọn code. 22 file `*.test.ts(x)` của of1-tms chuyển sang `__tests__` cạnh module, giống tmsv2: `vgrid/grid/__tests__` (view + model), `vgrid/entity/__tests__`, `logisticsv2/tms/bill/__tests__`, `logistics/common/vgrid-v2/__tests__`. Import / đường dẫn đọc file đã sửa; `test:v2` cập nhật; 166/166. Test không nằm trong bundle (đã kiểm tra `dist`), giữ lại theo rule TDD.
+EN: tests moved into per-module `__tests__` folders (like tmsv2); not bundled, kept per the TDD rule.
