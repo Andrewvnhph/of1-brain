@@ -214,3 +214,18 @@ EN: the fill handle drags both ways (down / up) with the same skip rules; API na
 
 Dev yêu cầu gom file test cho gọn code. 22 file `*.test.ts(x)` của of1-tms chuyển sang `__tests__` cạnh module, giống tmsv2: `vgrid/grid/__tests__` (view + model), `vgrid/entity/__tests__`, `logisticsv2/tms/bill/__tests__`, `logistics/common/vgrid-v2/__tests__`. Import / đường dẫn đọc file đã sửa; `test:v2` cập nhật; 166/166. Test không nằm trong bundle (đã kiểm tra `dist`), giữ lại theo rule TDD.
 EN: tests moved into per-module `__tests__` folders (like tmsv2); not bundled, kept per the TDD rule.
+
+### 7.14 Icon đầu ô PIC / Salesman / Person icon at the cell start (`e7b06b2247`)
+
+Dev muốn cột PIC (`responsibleFullName`) và Salesman (`salesmanFullName`) trực quan hơn. Helper `personIconStart(nameField, Icon, cssClass)` trong `TMSBillRecordConfigV2.tsx` → `renderCellStart`: PIC `FeatherIcon.UserCheck` `text-primary`, Salesman `FeatherIcon.Briefcase` `text-info`, chỉ khi bill có người (ô trống không icon). Hiện cả lúc hiển thị và lúc sửa (`withCellEdges`). Không dùng avatar (mỗi dòng 1 request ảnh). Chỉ config TMS → không port tmsv2.
+EN: icon at the start of the PIC / Salesman cells via `renderCellStart`, only when a person is set; TMS config only, no tmsv2 port.
+
+### 7.15 Tìm cột / Find column (`a52b15700d`, `e26894296c`; tmsv2 `dd9a3ad` → `421b774`)
+
+Nhiều cột (TMSBillListV2 ~60) → khó tìm. Nút **Find col** trên toolbar (khối Views / Cols), hoặc **Ctrl+Shift+F** khi focus / chuột trong grid:
+- `view/ColumnFinder.ts` (pure): `normalizeSearch` (bỏ dấu, `đ`→`d`), `findColumns` xếp hạng: nhãn bắt đầu bằng → nhãn chứa → hint → tên field; cột hiện trước cột ẩn; `columnFlashCss(token, field)`.
+- `view/ColumnFinderControl.tsx`: popup danh sách, ↑↓ / Enter / click, Esc / click ngoài để đóng; cột ẩn có nhãn `hidden`.
+- `VGridContext.columnRevealer` ← `TableView.revealColumn` (gán ở `componentDidMount`, gỡ ở `componentWillUnmount`): cột ẩn → `setVisibleFieldConfig(true)` + `forceUpdateView` rồi reveal lại sau 150ms; cột `default` → `scrollToItem({ columnIndex, align: 'center' })` (header / footer cuộn theo qua `onScroll`); cột fixed chỉ nháy.
+- Nháy: `<style>` tạm scoped theo `data-vgrid-flash` trên root của grid, 1.6s, keyframes `*-col-flash` — không re-render, ô render thêm khi đang cuộn cũng nháy.
+- Test `__tests__/ColumnFinder.test.ts` (5) red→green; of1-tms 172/172, tsc 81, dev-build ✓; tmsv2 vitest 146/146, tsc 28/37, host build ✓.
+EN: toolbar "Find col" / Ctrl+Shift+F: accent-insensitive column search; picking a column shows it if hidden, scrolls it to the middle and flashes header + cells for 1.6s. Core change, ported to tmsv2.
