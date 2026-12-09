@@ -234,3 +234,8 @@ EN: toolbar "Find col" / Ctrl+Shift+F: accent-insensitive column search; picking
 
 Toolbar gọn hơn: `TableViewModePlugin` / `TableAggregationViewModePlugin` bỏ `createToolbarViewControl`; `RecordEditorControl` render trong `createViewDropdownItem` (trên Summary), kiểu hàng full-width như Summary. Khung `view-plugin-btns` chỉ render khi plugin có nút (khung rỗng vẫn vẽ vạch chia `.grid-tools`). Test `__tests__/ToolbarViews.test.ts` (2); of1-tms 174/174, tsc 81, dev-build ✓; tmsv2 148/148, tsc 28/37, host build ✓.
 EN: the Editor toggle moved from its own toolbar button into the Views dropdown, above Summary; core change, ported to tmsv2.
+
+### 7.17 Sửa §7.16: Editor về lại toolbar (chỉ icon) / Fix of §7.16: Editor back on the toolbar, icon only (`07abd3ffaa`; tmsv2 `4a42d06` → `66786c9`)
+
+Lỗi: sau §7.16 mọi ô đều read-only. Nguyên nhân: `RecordEditorControl.render()` là nơi đồng bộ `field.editor.enable ← record.editor.enable` (ô đọc cờ này ở `TableDataCell` → `editMode`); đưa vào popover Views (chỉ mount khi mở) → không bao giờ đồng bộ. Dev chọn: kéo về toolbar nhưng bỏ chữ "Editor" — nút chỉ còn icon Eye / EyeOff, hint "Editor: on / off". Khung `view-plugin-btns` rỗng vẫn chỉ render khi có nút. Test hồi quy `__tests__/ToolbarViews.test.ts`: Editor ở `createToolbarViewControl`, không nằm trong dropdown. of1-tms 175/175, tsc 81, dev-build ✓; tmsv2 148/148, tsc 28/37, host build ✓.
+EN: §7.16 left every cell read-only (the field-editor sync lives in RecordEditorControl.render, never run inside the unopened popover). Reverted to a toolbar button, icon only.
