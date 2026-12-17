@@ -56,3 +56,18 @@ Phương án / Options:
 property `--of1-grid-row-line`, `WSlider` từ `../../input`. vitest 532/532, tsc 28 = baseline, host build ✓ (lightningcss giữ `@property` + `color-mix`).
 Ghi chú: `node_modules` tmsv2 thiếu `recharts` / `maplibre-gl` (dep mới của develop) → đã `pnpm install --frozen-lockfile` để build được.
 EN: tmsv2 node_modules lacked develop's new deps; installed from the lockfile so the host build runs.
+
+## 6. Cập nhật 2026-12-17 — mặc định 50 % + viền cột (phương án a) / Update — 50 % default + column lines (option a)
+
+- Mặc định **50 %** (`3476427694`; tmsv2 `60efac5`).
+  EN: default 50 %.
+- Dev chọn **(a)**: một slider "Cell borders" làm mờ **viền dòng + viền cột trong thân bảng**; viền cột **header giữ đặc**
+  (thân và header dùng chung `--grid-col-border` ở `stylesheet.scss:472/576` — làm mờ chung sẽ làm mất cạnh kéo giãn cột).
+  So sánh: Excel / Sheets chỉnh gridlines chung 2 chiều; AG Grid tách `rowBorder` / `columnBorder` (phương án b, loại vì thêm 1 slider).
+  EN: one "Cell borders" slider for row + body column lines; header column lines stay solid (shared variable would hide the resize edge).
+- Đổi tên (chưa MR nên đổi sạch) / renamed: `RowBorderOpacity` → `CellBorderOpacity`; key `of1-tms-vgrid-cell-border-opacity`,
+  biến `--grid-cell-border-alpha`, event `of1-tms-vgrid-cell-border-opacity-change`. Giá trị đã lưu dưới key cũ bị bỏ qua (→ 50 %).
+- CSS: thêm `@property --of1-tms-grid-col-line` (`<color>`) → `--grid-cell-col-border`; `.cell { border-right: var(--grid-cell-col-border, var(--grid-col-border, transparent)) }`;
+  `.cell-header` vẫn `var(--grid-col-border)` = `--slate-6`.
+- Test: `__tests__/CellBorderOpacity.test.ts` (9 test, thêm kiểm tra thân vs header). of1-tms `f430eec122`: test:v2 200/200, tsc 81, dev-build ✓.
+  tmsv2 `1a3c03c` (`--of1-grid-*`, key `of1-v-grid-cell-border-opacity`): vitest 533/533, tsc 28, host build ✓.

@@ -10,5 +10,9 @@
 - [x] 2.1 Port (prefix `of1-v-grid`, `--of1-grid-row-line`, `WSlider` từ `../../input`), vitest 532/532, tsc 28 = baseline, host build ✓
 - [x] 2.2 Commit + push `1f1470f`
 
+## 2b. Cập nhật 2026-12-17
+- [x] Mặc định 50 % (`3476427694`, tmsv2 `60efac5`)
+- [x] Phương án (a): "Cell borders" áp viền cột thân bảng, header giữ đặc; `CellBorderOpacity` (`f430eec122`, tmsv2 `1a3c03c`)
+
 ## 3. Docs
 - [x] 3.1 Design, brainstorm `[x]` + Summary, `of1-tms/overview.md`, `of1-tmsv2/overview.md`

@@ -242,5 +242,5 @@ EN: §7.16 left every cell read-only (the field-editor sync lives in RecordEdito
 
 ### 7.18 Độ mờ viền dòng trong Cols / Row border opacity in the Cols modal (`539aef9f06`; tmsv2 `1f1470f`)
 
-Slider "Row borders" (0–100 %) trong modal Columns Control, chỉ áp viền ngang; màu mờ qua `@property --of1-tms-grid-row-line` (`<color>`) nên ô không tự `color-mix`. Chi tiết: `vgrid-row-border-opacity.md`.
+Slider "Row borders" (0–100 %) trong modal Columns Control, chỉ áp viền ngang; màu mờ qua `@property --of1-tms-grid-row-line` (`<color>`) nên ô không tự `color-mix`. Chi tiết: `vgrid-row-border-opacity.md`. Cập nhật: mặc định 50 %; slider đổi thành "Cell borders", áp cả viền cột thân bảng (header giữ đặc) — `f430eec122`, tmsv2 `1a3c03c`.
 EN: "Row borders" slider in the Cols modal, row lines only, via a registered `<color>` property. Details in `vgrid-row-border-opacity.md`.
