@@ -71,3 +71,15 @@ EN: tmsv2 node_modules lacked develop's new deps; installed from the lockfile so
   `.cell-header` vẫn `var(--grid-col-border)` = `--slate-6`.
 - Test: `__tests__/CellBorderOpacity.test.ts` (9 test, thêm kiểm tra thân vs header). of1-tms `f430eec122`: test:v2 200/200, tsc 81, dev-build ✓.
   tmsv2 `1a3c03c` (`--of1-grid-*`, key `of1-v-grid-cell-border-opacity`): vitest 533/533, tsc 28, host build ✓.
+
+## 7. Cập nhật 2026-12-17 (2) — bỏ slider, chỉ bật / tắt viền / Slider dropped, show / hide only
+
+- Dev báo cuộn list khá lag sau khi thêm CSS mờ viền. EN: the dev reported laggy scrolling with the faded borders.
+- Đo (Chrome headless, 2.400 ô mount lại 60 lần × 5 vòng): style + layout **như nhau** — solid 36,6 ms · `@property` + color-mix 37,1 · color-mix chưa đăng ký 37,0 · rgba 37,8 · rgba trực tiếp 38,0 ms/lần (trong nhiễu).
+  → `@property` / `color-mix` không tốn thêm chi phí style. Nghi vấn còn lại: **vẽ (paint) viền bán trong suốt** — headless `--disable-gpu` không đo được → `unverified`.
+  EN: style/layout cost identical across variants; remaining suspect is painting alpha lines, not measured (`unverified`).
+- Dev chọn: chỉ **hiện | ẩn**. `CellBorderOpacity` → `CellBorders` (localStorage `of1-tms-vgrid-cell-borders` = `show` | `hide`, mặc định hiện);
+  ẩn = class `of1-tms-v-grid-borders-hidden` trên root → `--grid-cell-border` / `--grid-cell-col-border` = `transparent` (vẫn 1px, không xê dịch layout); viền cột header giữ.
+  Viền trở lại màu slate đặc; bỏ hết `@property` / `color-mix` / `WSlider`. Checkbox `WCheckboxInput` "Cell borders" trong modal Cols.
+  EN: show/hide checkbox; hidden = one root class making row + body column lines transparent; no alpha anywhere.
+- of1-tms `a5f58bdd84`: test:v2 196/196, tsc 81, dev-build ✓. tmsv2 `7d45945` (`of1-v-grid-cell-borders`, `of1-v-grid-borders-hidden`): vitest 529/529, tsc 28, host build ✓.
