@@ -18,6 +18,13 @@ While shown, the bar SHALL take one data row of height from the data area; pinne
 - **WHEN** the bar appears in a grid with pinned totals
 - **THEN** the data area is one row shorter, its scrollbar sits right above the bar, and the totals follow right below the bar
 
+### Requirement: Custom bar per column
+A column MAY define `cellValueBar { render, rows }`; while one of its cells is focused the bar SHALL show that content instead of the label + value, `rows` data rows high (1..5, default 5), and the data area SHALL shrink by that height.
+
+#### Scenario: Dim shows the goods items
+- **WHEN** the user focuses the Dim cell of a saved bill in TMSBillListV2
+- **THEN** the bar (5 rows) shows the bill's goods items without the list toolbar, with Add / Delete / Save; Save stores the bill and refreshes the row's dim / volume / quantity
+
 ### Requirement: Hidden without a focused cell
 The bar SHALL be hidden when no data cell is focused: before any focus, after focusing the control column or a footer cell, and after a mousedown outside the grid (popups of the active editor excepted).
 

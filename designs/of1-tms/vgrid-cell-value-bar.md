@@ -54,3 +54,28 @@ Phương án / Options:
 - Giao diện: nền `blue-3`, viền trên 2px `blue-8`, nhãn cột dạng chip `blue-9` chữ trắng, giá trị `blue-12` đậm vừa.
 - Bỏ giới hạn "che dòng cuối" ở §5 (không còn phủ). Đánh đổi: vùng dữ liệu co / giãn 1 dòng mỗi lần thanh hiện / ẩn.
 - of1-tms `651d8e6049`: test:v2 207/207, tsc 81, dev-build ✓. tmsv2 `2d77409`: vitest 539/539, tsc 28, host build ✓.
+
+## 7. Cập nhật 2026-12-17 — thanh tuỳ biến theo cột / Custom bar per column
+
+Dev: cho phép custom cell-value-bar. VD cột Dim (1 list) → thanh render Goods Items, cao tối đa 5 × rowHeight, ẩn toolbar,
+Add / Delete / Save riêng. EN: per-column custom bar content; Dim shows the editable goods items list.
+
+### Nghiên cứu / Research
+
+| Hệ thống | Cách làm | Ghi chú |
+|---|---|---|
+| AG Grid — Master / Detail | `detailCellRenderer` tuỳ biến (form / grid con), chiều cao cố định `detailRowHeight` (mặc định 300px) hoặc auto; điều hướng phím trong panel do renderer tự lo | [Custom detail](https://www.ag-grid.com/react-data-grid/master-detail-custom-detail/), [Detail height](https://www.ag-grid.com/react-data-grid/master-detail-height/) |
+| DevExtreme DataGrid — masterDetail | `masterDetail.template` nhận dữ liệu dòng cha, dựng DataGrid con bên trong | [Master-Detail Interface](https://js.devexpress.com/Documentation/Guide/UI_Components/DataGrid/Master-Detail_Interface/) — sửa trong grid con: `unverified` (không có nguồn) |
+
+Chọn: giữ vị trí thanh (trên Total) thay vì mở dòng chi tiết giữa lưới như master/detail — không đổi số dòng react-window,
+một chỗ cố định cho mọi dòng; lấy ý tưởng renderer tuỳ biến + chiều cao cố định của AG Grid.
+EN: kept the bar position instead of an inline detail row; borrowed AG Grid's custom renderer + fixed height.
+
+### Thiết kế / Design
+
+- `FieldConfig.cellValueBar?: FieldCellValueBar { render(ctx, dRecord), rows? }` — thay nhãn + giá trị; cao `rows` dòng (1..5, mặc định 5, `MAX_VALUE_BAR_ROWS`).
+- `valueBarRows(field)`; TableView `valueBarSpace()` = rows × rowHeight → vùng dữ liệu co đúng chiều cao đó; Total ghim bị đẩy xuống tương ứng.
+- Nội dung remount theo `field:record.id` (chuyển dòng → nạp lại). Phím / chuột trong thanh không đi vào điều hướng lưới (thanh nằm ngoài `.grid-container`).
+- TMSBillListV2 Dim → `TMSBillGoodsItemsBar`: `getTMSBillById` → `UITMSGoodItemListEditor` (cùng cột với popup Dim) với `toolbar.hide`; cột trái Add / Delete / Save (`ButtonEntityCommit` → `saveTMSBill`); lưu xong cập nhật dim / volume / quantity / goodsItemCount của dòng + vẽ lại list. Bill chưa lưu → thông báo "Save the bill first".
+- Code: of1-tms `9d753b3feb` (test:v2 212/212, tsc 81, dev-build ✓); tmsv2 `275bec0` (phần VGrid; vitest 541/541, tsc 28, host build ✓).
+- Giới hạn: thanh 5 dòng lấy 5 dòng của vùng dữ liệu (màn hình thấp sẽ còn ít dòng); Add / Delete chỉ sửa trên màn hình, phải bấm Save mới lưu; Save lưu cả bill (như popup).

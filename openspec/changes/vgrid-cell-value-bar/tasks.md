@@ -6,6 +6,8 @@
 
 - [x] 1.5 Chiếm chỗ riêng sát Total, đẩy thanh cuộn lên, nổi bật hơn — `651d8e6049`
 
+- [x] 1.6 Thanh tuỳ biến theo cột + Dim → Goods Items — `9d753b3feb`
+
 ## 2. tmsv2
 - [x] 2.1 Port, vitest 537/537, tsc 28, host build ✓, `cf82234`
 
