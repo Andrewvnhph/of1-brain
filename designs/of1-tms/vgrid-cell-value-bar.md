@@ -87,3 +87,12 @@ EN: kept the bar position instead of an inline detail row; borrowed AG Grid's cu
   Sửa: bỏ editor ô Dim (dev yêu cầu) + `CustomBarHost` chỉ render nội dung 1 lần / record + cột, bỏ refresh focusout / change cho thanh tuỳ biến.
 - Ô Dim không còn editor (input D*R*C, chọn đơn vị, nút popup): chỉ hiện giá trị; sửa trong thanh.
 - of1-tms `b9f247b8c9` (test:v2 213/213, tsc 81, dev-build ✓); tmsv2 `88d5d30` (vitest 542/542, tsc 28, host build ✓).
+
+### 7.2 Nguyên nhân thật: list không sửa được / Real cause: list not editable (2026-12-17)
+
+- Dev đoán đúng: ẩn toolbar → nút bật editor không render → cột không nhận chế độ sửa.
+  Trong of1-webui `wbootstrap/grid/view/Plugin.tsx` (render của nút Eye / EyeOff), lib gán `record.editor.enable` xuống `field.editor.enable` từng cột; `TableDataCell` đọc `field.editor.enable` để vào editMode. Toolbar ẩn → không gán → ô chỉ hiện giá trị.
+  EN: the lib copies record.editor.enable onto each column only inside the hidden toolbar's edit toggle.
+- Sửa: `GoodsItemsBarListEditor.createVGridConfig` bật `enable: true` cho record editor + mọi field editor. of1-tms `5a799fe78e` (test:v2 213/213, tsc 81, dev-build ✓). Không đụng VGrid → không port tmsv2.
+- Ghi chú cho of1-webui (read-only, không sửa): việc đồng bộ `enable` nằm trong render của nút toolbar là phụ thuộc ngầm; nếu muốn, dev có thể chuyển xuống lúc init context.
+- §7.1 suy luận "input Dim giành focus" không phải nguyên nhân chính (bỏ editor Dim vẫn giữ theo yêu cầu dev).
