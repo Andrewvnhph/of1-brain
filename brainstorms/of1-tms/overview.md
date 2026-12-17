@@ -15,6 +15,7 @@
 
 | # | TODO (tóm tắt) | Scope | Branch · PR | Thời gian | Duration | Outcome |
 |---|---|---|---|---|---|---|
+| 79 | **VGrid: slider độ mờ viền dòng trong Cols** — chỉ viền ngang, `@property` `<color>` (mix 1 lần trên root), lưu localStorage mọi bảng; đồng bộ tmsv2 (`1f1470f`) | `+ui` | `ai/vgrid-row-border-opacity` · `539aef9f06` (pushed, chưa MR) | 2026-12-17 | **<1 ngày** | 🟡 pushed → chờ dev test tay + MR |
 | 78 | **Research CVE image of1-tms + kế hoạch nâng lib** — Trivy 360 / 248 (jar 10C 63H); nguyên nhân jar ghim tay lệch BOM + base image ghim + Boot 3.5 hết OSS; P0 base → P1 nâng trong dòng → P1b BOM + Trivy gate → P2 Boot 4 | `overview` | — (research only) | 2026-12-13 | — | ✅ research done → `designs/of1-tms/research-image-cve-upgrade.md` |
 | 77 | **Popup "Có gì mới trên TMS" khi mở TMSBillListV2** — link claude.ai không iframe được → tự host trang + 12 GIF trong `webui/tms/static/`, `CopyStaticPlugin`; hiện 7 ngày từ 10/12, "Không nhắc lại" | `bill,+ui` | `ai/tms-bill-whats-new` · `37604100a6` (pushed, chưa MR) | 2026-12-10 | **<1 ngày** | 🟡 pushed → chờ dev test tay + MR |
 | 76 | **Research C: nháp localStorage + khôi phục khi load** — key grid + company + login + recId, data = diff `{fields, base, baseVersion}`; merge từng field SAME / APPLY / CONFLICT / LOCKED / NOT_IN_LIST, không tự lưu | `+ui` | — (research only) | 2026-12-10 | — | ✅ research done → `designs/of1-tms/research-vgrid-unload-save.md` §9 |

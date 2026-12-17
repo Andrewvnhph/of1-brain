@@ -239,3 +239,8 @@ EN: the Editor toggle moved from its own toolbar button into the Views dropdown,
 
 Lỗi: sau §7.16 mọi ô đều read-only. Nguyên nhân: `RecordEditorControl.render()` là nơi đồng bộ `field.editor.enable ← record.editor.enable` (ô đọc cờ này ở `TableDataCell` → `editMode`); đưa vào popover Views (chỉ mount khi mở) → không bao giờ đồng bộ. Dev chọn: kéo về toolbar nhưng bỏ chữ "Editor" — nút chỉ còn icon Eye / EyeOff, hint "Editor: on / off". Khung `view-plugin-btns` rỗng vẫn chỉ render khi có nút. Test hồi quy `__tests__/ToolbarViews.test.ts`: Editor ở `createToolbarViewControl`, không nằm trong dropdown. of1-tms 175/175, tsc 81, dev-build ✓; tmsv2 148/148, tsc 28/37, host build ✓.
 EN: §7.16 left every cell read-only (the field-editor sync lives in RecordEditorControl.render, never run inside the unopened popover). Reverted to a toolbar button, icon only.
+
+### 7.18 Độ mờ viền dòng trong Cols / Row border opacity in the Cols modal (`539aef9f06`; tmsv2 `1f1470f`)
+
+Slider "Row borders" (0–100 %) trong modal Columns Control, chỉ áp viền ngang; màu mờ qua `@property --of1-tms-grid-row-line` (`<color>`) nên ô không tự `color-mix`. Chi tiết: `vgrid-row-border-opacity.md`.
+EN: "Row borders" slider in the Cols modal, row lines only, via a registered `<color>` property. Details in `vgrid-row-border-opacity.md`.

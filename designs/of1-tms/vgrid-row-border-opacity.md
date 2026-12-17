@@ -1,0 +1,58 @@
+# VGrid — độ mờ viền dòng trong Cols / Row border opacity in the Cols modal
+
+> TODO: `brainstorms/of1-tms/mchien.md` — "[+ui] Vgrid, thêm option cols cho phép thay đổi độ mờ của border row" (2026-12-17)
+> OpenSpec: `openspec/changes/vgrid-row-border-opacity/` · Code: of1-tms `ai/vgrid-row-border-opacity`
+> Liên quan / Related: `vgrid-active-cell-editor.md` §7.18
+
+## 1. Bối cảnh / Context
+
+- 2026-12-08 đã thử slider "Cell borders" (`601e7847e5`) làm mờ **cả viền dòng + viền cột** bằng `color-mix(... var(--grid-border-alpha))`
+  ngay trong `--grid-cell-border` / `--grid-col-border`; bị rollback (`0f626a8a1d`, `cd108dbc17`) vì **nghi** gây lag khi cuộn.
+  Sau đó lag thật được xác định do ~40 editor mount mỗi dòng và đã sửa (`vgrid-active-cell-editor`, editor chỉ mount ở ô đang chọn).
+  EN: the 2026-12-08 slider (rows + columns, unregistered color-mix) was rolled back on a lag *suspicion*; the real lag was the
+  per-cell editors, fixed later by active-cell editor mounting.
+- TODO mới chỉ yêu cầu **viền dòng** (đường ngang). Viền cột giữ nguyên.
+  EN: the new TODO is about **row** lines only; column lines stay solid.
+
+## 2. Nghiên cứu / Research
+
+| Hệ thống / System | Cách làm / How | Ghi chú / Notes |
+|---|---|---|
+| AG Grid (Theming API) | Tham số `rowBorder` (style / width / color) tách riêng khỏi viền cột (`columnBorder`); legacy: `--ag-row-border-color` | Viền dòng cấu hình độc lập — đúng hướng TODO. [theming-borders](https://www.ag-grid.com/react-data-grid/theming-borders.md), [v32 borders](https://www.ag-grid.com/react-data-grid/theming-v32-customisation-borders/) |
+| Excel / Google Sheets | Tuỳ chọn gridlines (bật/tắt, màu) cấp sheet | Chỉ bật/tắt hoặc đổi màu, không có slider — `unverified` cho chi tiết từng phiên bản |
+| CSS `@property` (W3C / MDN) | Đăng ký custom property với `syntax: '<color>'` → computed value là màu đã resolve, con kế thừa màu thường | [MDN Registering properties](https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Properties_and_Values_API/Registering_properties), [W3C css-properties-values-api](https://www.w3.org/TR/css-properties-values-api/), benchmark [web.dev](https://web.dev/blog/at-property-performance): chênh lệch ~0.06 ms |
+
+Phương án / Options:
+- **A. Lặp lại `601e7847e5` (color-mix chưa đăng ký)** — loại: mỗi ô kế thừa chuỗi token `color-mix(...)` và tự parse lại; chính là bản bị nghi lag.
+  EN: rejected — every cell re-parses the unregistered color-mix token stream.
+- **B. JS tính sẵn `rgba()` rồi set `--grid-cell-border`** — loại: JS phải biết màu slate theo theme (light/dark), đổi theme không cập nhật.
+  EN: rejected — JS would need the theme's slate colour and would miss theme switches.
+- **C. (chọn) `@property --of1-tms-grid-row-line` kiểu `<color>`** — color-mix tính **một lần** trên root `.of1-tms-v-grid`,
+  ô chỉ kế thừa màu thường; light/dark vẫn theo CSS. Tên riêng prefix `of1-tms-` để không đổi hành vi `--grid-cell-border` của grid khác.
+  EN: chosen — the mix is computed once on the grid root; cells inherit a plain colour; theme handled in CSS; own prefixed name.
+
+## 3. Thiết kế / Design
+
+- `view/RowBorderOpacity.ts` (logic thuần): key `of1-tms-vgrid-row-border-opacity` (localStorage, mặc định 100 = như hiện tại),
+  biến `--grid-row-border-alpha`, event `of1-tms-vgrid-row-border-opacity-change`; `clamp` 0..100, `read`, `apply(ele, percent)`, `save` (try/catch storage).
+- `stylesheet.scss`: `@property --of1-tms-grid-row-line { syntax: '<color>'; inherits: true; initial-value: transparent; }`;
+  light `color-mix(in srgb, var(--slate-5) var(--grid-row-border-alpha, 100%), transparent)`, dark dùng `--slate-6`;
+  `--grid-cell-border: var(--of1-tms-grid-row-line)`. `--grid-col-border` **không đổi**.
+- `VGrid.tsx`: `setContainerDiv` áp giá trị đã lưu; nghe event → áp giá trị `detail` cho mọi grid đang mount.
+- `Plugin.tsx` (`FieldControl`, modal Columns Control): dòng "Row borders" + `WSlider` (0–100, bước 5) + nhãn `%` ở đầu modal.
+  Dùng `WSlider` của `@of1-webui/lib` (thêm vào shim `vgrid/lib/input.ts`) — không viết `<input>` thô.
+- Giả định / assumption: cài đặt áp **cho mọi bảng VGrid** trên trình duyệt (giống bản 2026-12-08), không theo từng bảng.
+  EN: the setting is global per browser (same as the 2026-12-08 slider), not per grid.
+
+## 4. Kiểm thử / Tests
+
+- `__tests__/RowBorderOpacity.test.ts` (8 test): tên key/biến/event, đọc/clamp, `apply`, stylesheet chỉ mờ viền dòng, `@property` + 2 color-mix (light/dark).
+- `CellEdges.test.tsx`: test hồi quy "cell borders" cập nhật — viền cột vẫn slate đặc, biến cũ `--grid-border-alpha` không quay lại.
+- Kết quả / Results: `pnpm test:v2` 199/199, tsc 81 (= baseline), `pnpm run dev-build` ✓, `@property` có trong bundle.
+
+## 5. Port tmsv2
+
+Đã port theo rule đồng bộ VGrid / Ported per the VGrid sync rule: tmsv2 `ai/vgrid-row-border-opacity` `1f1470f` — `wbootstrap/grid`, key `of1-v-grid-row-border-opacity`,
+property `--of1-grid-row-line`, `WSlider` từ `../../input`. vitest 532/532, tsc 28 = baseline, host build ✓ (lightningcss giữ `@property` + `color-mix`).
+Ghi chú: `node_modules` tmsv2 thiếu `recharts` / `maplibre-gl` (dep mới của develop) → đã `pnpm install --frozen-lockfile` để build được.
+EN: tmsv2 node_modules lacked develop's new deps; installed from the lockfile so the host build runs.
