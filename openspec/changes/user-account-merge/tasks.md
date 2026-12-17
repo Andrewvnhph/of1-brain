@@ -1,0 +1,1 @@
+- [x] 1.1 Dev 2026-12-16: no merge — rename "User công ty" to "Người dùng" only (menu, title, button, app label, texts, guide)

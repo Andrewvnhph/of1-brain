@@ -363,13 +363,13 @@ EN: assign permissions to groups, not individuals.
 | C3 | **Chỉ gán role cho group, hay cả user?** | Dynamics / Keycloak / Okta: cả hai, khuyến nghị group | Role **chỉ gán cho group** (đúng mô hình dev). Ngoại lệ cho 1 người → dùng **quyền trực tiếp** (glossary) hoặc tạo group 1 người. |
 | C4 | **Chi nhánh nằm ở đâu?** | Dynamics: BU lồng nhau (công ty → chi nhánh → phòng) | "Company" trong mô hình = 1 node cây công ty (`COMPANY` hoặc `BRANCH` của `company-hierarchy`). Đầy đủ: **Company → Branch → Department → Group**. Department thuộc Company **hoặc** Branch. |
 | C5 | **Scope `DEPARTMENT` tính theo phòng ban nào?** | Dynamics: theo BU của **user** | Theo phòng ban của **user** (tại chi nhánh làm việc), không theo phòng ban của group. |
-| C6 | **Department là node cây công ty hay bảng riêng?** | Dynamics gộp (BU); SAP/Odoo tách | **Bảng riêng `core_department`** (`company_id`, `parent_id` cho phòng con). Cây công ty giữ nguyên = pháp nhân / chi nhánh (MST, mã), không lẫn đơn vị nội bộ; Department không bao giờ là `company_id` của dữ liệu. Thay đề xuất G2 (type `DEPARTMENT`). |
+| C6 | **Department là node cây công ty hay bảng riêng?** | Dynamics gộp (BU); SAP/Odoo tách | **Bảng riêng `core_department`** (`company_id`; **không có phòng con** — Q10 dev 2026-12-09). Cây công ty giữ nguyên = pháp nhân / chi nhánh (MST, mã), không lẫn đơn vị nội bộ; Department không bao giờ là `company_id` của dữ liệu. Thay đề xuất G2 (type `DEPARTMENT`). |
 
 ### 10.3 Mô hình v2.1 / Model v2.1
 
 ```
 core_company (COMPANY → BRANCH)                        ← company-hierarchy
-   └─< core_department (company_id, parent_id)          phòng ban / department
+   └─< core_department (company_id)                     phòng ban / department (phẳng, Q10)
           └─< security_group (department_id, company_id) nhóm / group
                  ├─< security_group_member >─ core_account (user_type, home company)
                  └─< security_group_role >─ security_role (SYSTEM | CUSTOM)
@@ -386,7 +386,7 @@ Bảng `security_account_role` (account × role × company) → thay bằng `sec
 ### 10.4 Câu hỏi còn lại / Remaining questions
 - **Q8** Group có cho thành viên từ phòng ban khác không (C1)?
 - **Q9** Có giữ **quyền trực tiếp** cho ngoại lệ không, hay bắt buộc mọi quyền đi qua group (C3)?
-- **Q10** Department thuộc Company hay Branch, hay cả hai (C4)? Có phòng ban con không?
+- ~~**Q10** Department thuộc Company hay Branch, hay cả hai (C4)? Có phòng ban con không?~~ → **chốt (dev 2026-12-09)**: chi nhánh và công ty đều là `core_company` → Department thuộc 1 node company (`company_id`, COMPANY hoặc BRANCH); **không có phòng ban con** — cấp dưới phòng ban là Group. EN: department belongs to one company node; no sub-departments, groups sit below.
 - Còn mở từ §9.5: Q3 (giá trị scope), Q6 (field group chung hay theo resource), Q7 (lái xe / nhà xe).
 
 ## 11. Phân tích lại Account — loại account / Account types re-analysis (dev 2026-12-08)
@@ -456,7 +456,7 @@ core_account ── category INTERNAL|EXTERNAL · user_type EMPLOYEE|DRIVER|PART
    │            company_id (công ty chủ quản) · partner_id (chỉ EXTERNAL)
    │
    ├─< core_account_company      (chỉ INTERNAL) chi nhánh làm việc + department_id + is_default
-   │        └── core_department  (company_id, parent_id, manager_account_id)
+   │        └── core_department  (company_id, manager_account_id) — phẳng, không phòng con (Q10)
    │
    ├─< security_group_member >── security_group (category, company_id, department_id?, partner_id?)
    │                                  └─< security_group_role >── security_role (SYSTEM|CUSTOM, category, user_types)
@@ -474,7 +474,7 @@ core_partner ─< core_account (EXTERNAL) · core_partner ─< security_group (g
 |---|---|---|
 | `core_account` | `id`, `keycloak_sub`, `username`, `email` (NULL được — Q12), `phone`, `full_name`, `status`, **`category`**, **`user_type`**, **`company_id`**, **`partner_id`** | CHECK `category='EXTERNAL'` ⇔ `partner_id IS NOT NULL`; CHECK không có `INTERNAL+PARTNER`; unique `username`, unique `phone` (nếu dùng đăng nhập) |
 | `core_account_company` | `account_id`, `company_id` (COMPANY/BRANCH), **`department_id`**, **`is_default`**, `status`, `joined_at` | chỉ account INTERNAL; company thuộc cây của `core_account.company_id`; department cùng `company_id`; tối đa 1 `is_default` / account |
-| `core_department` | `id`, `company_id`, `code`, `name`, `parent_id`, `parent_path`, `manager_account_id`, `phone`, `email`, `description`, `status` | unique `(company_id, code)`; cha cùng company; trưởng phòng phải là thành viên |
+| `core_department` | `id`, `company_id`, `code`, `name`, `manager_account_id`, `phone`, `email`, `description`, `status` | unique `(company_id, code)`; `company_id` là COMPANY hoặc BRANCH (không ORGANIZATION — assumption); không phòng con (Q10); trưởng phòng phải là thành viên |
 | `security_group` | `id`, `company_id`, `code`, `name`, **`category`**, `department_id` NULL, `partner_id` NULL, `include_children`, `status` | INTERNAL: có thể gắn department; EXTERNAL: không department, có thể gắn 1 partner |
 | `security_group_member` | `group_id`, `account_id`, `added_by`, `added_at` | `account.category = group.category`; group gắn partner → account cùng `partner_id` |
 | `security_group_role` | `group_id`, `role_id` | `role.category = group.category` |
@@ -747,7 +747,7 @@ EN: scope is a WHERE condition deciding which records a user can see or change; 
 |---|---|---|---|
 | `OWN` | bản ghi mình tạo **hoặc** mình phụ trách | `created_by_account_id` (có sẵn), `owner_account_id` (mới) | Dynamics User · Salesforce owner |
 | `DEPARTMENT` | phòng ban của bản ghi = phòng ban của user tại chi nhánh làm việc | `department_id` (mới) | Dynamics Business Unit |
-| `DEPARTMENT_TREE` | phòng ban + phòng con (chỉ khi có phòng con — Q10) | `department_id` + `core_department.parent_path` | Dynamics Parent: Child BU |
+| ~~`DEPARTMENT_TREE`~~ | ~~phòng ban + phòng con~~ — **bỏ**: không có phòng con (Q10, dev 2026-12-09) | — | — |
 | `BRANCH` | `company_id` = chi nhánh làm việc | `company_id` (có sẵn) | Dynamics BU (chi nhánh) |
 | `COMPANY` | mọi chi nhánh của công ty chứa chi nhánh làm việc | `company_id` + `parent_path` | Dynamics Organization |
 | `ORGANIZATION` | mọi công ty trong tập đoàn (`company-hierarchy` có type `ORGANIZATION`) | `company_id` + `parent_path` | Salesforce View All |
@@ -844,6 +844,7 @@ Khuyến nghị G-B: 1 khái niệm cho 1 việc — **phòng ban / tổ = dữ 
 EN: recommend G-B — departments/teams decide where data belongs, groups decide who may do what.
 
 - **Q23** Chọn G-A (GROUP là 1 bậc scope, group nằm trọn trong phòng) hay G-B (tổ = phòng con, group chỉ phân quyền)? EN: pick G-A or G-B.
+  - ~~Cập nhật 2026-12-09 (AI): Q10 = không phòng con ⇒ G-B bị loại, khuyến nghị G-A.~~ → **Dev chốt 2026-12-09: Q23 = G-B**, kết hợp Q10 ⇒ **G-B phẳng** (không có tổ / phòng con): phòng ban giữ dữ liệu, group chỉ phân quyền. Chi tiết + sơ đồ class: §20. EN: dev chose G-B; combined with Q10 it becomes flat G-B — see §20.
 
 ### 14.5 Trưởng nhóm chỉ thấy row của nhóm mình — cách tính / Group lead sees only their group's rows (dev hỏi 2026-12-08)
 
@@ -865,7 +866,7 @@ EN: recommend G-B — departments/teams decide where data belongs, groups decide
 ```
 ctx.ownId          = account.id
 ctx.groupIds       = nhóm owns_data mà user là is_leader tại chi nhánh Y     -- scope GROUP
-ctx.departmentIds  = phòng ban của user tại Y (+ phòng con nếu TREE)          -- scope DEPARTMENT
+ctx.departmentIds  = phòng ban của user tại Y (không có phòng con — Q10)      -- scope DEPARTMENT
 ctx.branchId       = Y ; ctx.companyIds = cây con của công ty chứa Y
 perm[tms.trip:view] = GROUP     -- merge: lấy lớn nhất OWN < GROUP < DEPARTMENT < BRANCH < COMPANY
 ```
@@ -903,7 +904,7 @@ EN: stamp `group_id` on create (R1), mark data-owning groups and leaders, comput
 | `company_id` (có sẵn `CompanyEntity`) | BRANCH, COMPANY, ORGANIZATION | ✅ luôn |
 | `owner_account_id` | OWN | ✅ — hoặc dùng `created_by_account_id` có sẵn nếu không có "người phụ trách" khác người tạo (Q20) |
 | `group_id` | GROUP | ✅ nếu dùng scope GROUP |
-| `department_id` | DEPARTMENT, DEPARTMENT_TREE | tuỳ — xem dưới |
+| `department_id` | DEPARTMENT | tuỳ — xem dưới |
 
 **Bỏ `department_id` được không? / Can department_id be dropped?** Chỉ khi **cả 3** điều kiện đúng:
 1. Nhóm nằm trọn trong 1 phòng ban (G-A) → `security_group.department_id` suy ra phòng ban của row.
@@ -1137,6 +1138,8 @@ EN: column grants are unioned independently of which role grants view; no scope;
 
 **Ràng buộc / Constraint:** `writeScope ≤ viewScope` (không sửa được row mình không thấy). `isWrite = false` ⇔ `writeScope = NULL`.
 Thứ tự / Order: `OWN(1) < GROUP(2) < DEPARTMENT(3) < BRANCH(4) < COMPANY(5) < ORGANIZATION(6)`.
+
+> ⚠️ **2026-12-09 — G-B phẳng (§20): bỏ `GROUP` khỏi thang** → `OWN(1) < DEPARTMENT(2) < BRANCH(3) < COMPANY(4) < ORGANIZATION(5)`. Đoạn dưới giữ lại để tra lịch sử. / EN: GROUP removed from the ladder by §20; paragraph below kept for history.
 
 Hệ quả: `GROUP` nằm trong bậc thang giữa OWN và DEPARTMENT → nhóm dữ liệu phải **nằm trọn trong 1 phòng ban** (hướng G-A §14.4) thì so sánh mới đúng → trả lời Q23 = G-A (cần dev xác nhận Q8 = group không nhận thành viên phòng khác, ít nhất với nhóm dữ liệu `owns_data`).
 EN: GROUP sits on the ladder, which implies data groups nest inside one department (G-A).
@@ -1412,3 +1415,234 @@ UI: màn Group có tab **Role** (chọn template) + tab **Thành viên**; màn R
 
 ### 19.3 Câu hỏi / Questions
 - **Q36** Cho 1 group gán nhiều role (N–N), hay giới hạn 1 group = 1 role cho đơn giản? EN: allow several roles per group?
+
+## 20. Dev chốt Q23 = G-B → G-B phẳng + sơ đồ class (2026-12-09) / Q23 = G-B → flat G-B + class diagram
+
+> ⚠️ **Đã thay bằng §21 (model v4 — bỏ Group, cùng ngày).** Giữ lại để tra lịch sử. / EN: superseded by §21.
+
+**Quyết định / Decision.** Dev chọn G-B (§14.4). Vì Q10 = *không có phòng ban con* nên dùng **G-B phẳng**:
+- **Phòng ban** (`core_department`, phẳng, thuộc 1 node COMPANY / BRANCH) = dữ liệu thuộc về đâu → scope `DEPARTMENT`.
+- **Group** = chỉ "ai được làm gì": gom account → áp role mẫu. Không giữ row, nhận thành viên mọi phòng (Q8 = có).
+EN: dev chose G-B; with Q10 (no sub-departments) it is flat G-B — departments own data, groups only grant roles.
+
+**Hệ quả / Consequences**
+
+| Hạng mục | Trước (G-A / G-B gốc) | Giờ (G-B phẳng) |
+|---|---|---|
+| Thang scope (`DataScope`) | `OWN < GROUP < DEPARTMENT < (DEPARTMENT_TREE) < BRANCH < COMPANY < ORGANIZATION` | `OWN < DEPARTMENT < BRANCH < COMPANY < ORGANIZATION` (+ EXTERNAL `ASSIGNED < PARTNER`) |
+| Cột trên bản ghi (`OwnedEntity`, §14.6) | `company_id`, `owner_account_id`, `department_id`, `group_id` | `company_id`, `owner_account_id`, `department_id` |
+| `security_group_member` (§14.5) | `is_primary`, `is_leader`, `owns_data` (group) | bỏ cả 3 |
+| `security_group.department_id` | phòng chứa nhóm dữ liệu | tùy chọn — chỉ là "phòng quản lý group", không ảnh hưởng scope |
+| §14.5 (trưởng nhóm thấy row nhóm) | R1 / R2 | **không áp dụng**; trưởng phòng dùng scope `DEPARTMENT` |
+| Câu hỏi | Q8, Q23, Q24, Q25, Q26 mở | Q8 = có · Q23 = G-B · Q24/Q25 n/a · Q26 → "user chưa có phòng ban" |
+
+**Đánh đổi / Trade-off:** không còn "tổ chỉ thấy dữ liệu của tổ". Nếu cần lại → mở lại Q10 (thêm `parent_id` + scope `DEPARTMENT_TREE`) — chỉ thêm cột, không phải migrate bản ghi (vẫn dùng `department_id`).
+EN: team-level data slices are gone; reopening Q10 adds them back without migrating records.
+
+**Sơ đồ class / Class diagram** — bản xem: https://claude.ai/artifact/5SNtCxaqYfniiS1vHFMdYT (nguồn `rbac-class-diagram.html` cùng thư mục). Tóm tắt:
+
+```
+CoreCompany (ORG → COMPANY → BRANCH, parentId)
+ ├─< CoreDepartment (companyId, managerAccountId)            ← phẳng; gốc scope DEPARTMENT
+ ├─< CoreAccountCompany (accountId, companyId, departmentId, isDefault) >── CoreAccount
+ └─< SecurityGroup (companyId, departmentId?, partnerId?, category, includeChildren)
+        ├─< SecurityGroupMember (groupId, accountId)           >── CoreAccount   (mọi phòng)
+        └─< security_group_role (N–N) >── SecurityRole (SYSTEM|CUSTOM, category, userTypes)
+                                              ├─< SecurityRoleApp (appId, viewScope, isWrite, writeScope, isPrint, isExport) >── SecurityApp (code)
+                                              └─< SecurityRoleFieldGroup (appId, fieldGroupCode)                        >── SecurityFieldGroup (code)
+CoreAccount (category, userType, companyId, partnerId?) ─ 0..1 CorePartner · 1–1 TmsDriver
+SecurityAccountAppOverride (companyId, accountId, appId, …, reason, expiresAt)   ngoại lệ, chỉ cộng thêm (§18.10)
+SecurityAccountAppPermission                                                     chỉ khi Q37 = B
+OwnedEntity «abstract» extends CompanyEntity (ownerAccountId, departmentId)      bản ghi giao dịch
+```
+
+**Quyền hiệu lực của account tại chi nhánh Y** = MAX từng thuộc tính của mọi `SecurityRoleApp` thuộc các role của các group mà account là thành viên (group áp tại Y, hoặc công ty cha nếu `includeChildren`) ∪ override còn hạn. `DEPARTMENT` = `core_account_company.department_id` của account tại Y.
+EN: effective access at branch Y = per-attribute MAX over the roles of all the account's groups applying to Y, plus live overrides; DEPARTMENT comes from the account's department at Y.
+
+## 21. Model v4 — bỏ Group, phòng ban dạng cây giữ role (dev chốt 2026-12-09) / Model v4 — no groups, department tree carries roles
+
+> **Thay §20 và mọi phần về `security_group*` (§10, §11.6, §14.4–§14.5, §18.4, §19).** Sơ đồ: `rbac-class-diagram.html` (cùng thư mục) · https://claude.ai/artifact/5SNtCxaqYfniiS1vHFMdYT
+> EN: supersedes §20 and every `security_group*` section.
+
+### 21.1 Quyết định / Decisions
+| # | Quyết định | Ghi chú |
+|---|---|---|
+| V1 | **Bỏ Group** (`security_group`, `_member`, `_group_role`) | Q8 / Q34 / Q36 không áp dụng |
+| V2 | `core_department` = **cây ≤ 3 cấp** (`parent_department_id`, `parent_path`), thuộc 1 node COMPANY / BRANCH | Q10 / D2 mở lại = có phòng con |
+| V3 | `core_department_role (department_id, role_id)` — thành viên **kế thừa trực tiếp** (tính lúc chạy, không copy) | C2; quyền của phòng = đúng danh sách này |
+| V4 | Role **không** kế thừa xuống tổ con; mỗi node tự khai báo | tránh nhân viên tổ nhận role trưởng phòng |
+| V5 | `security_account_role (account_id, company_id, role_id, include_children)` = role bổ sung riêng; FK kép → `core_account_company` | Q35 = có; đường duy nhất cho EXTERNAL |
+| V6 | Account EXTERNAL cũng có 1 dòng `core_account_company` ở công ty chủ quản (`department_id` NULL) | để FK kép áp cho mọi account |
+| V7 | Role 3 tầng: **SYSTEM** khoá (chỉ làm template, không gán) → **CUSTOM công ty** (`company_id`, dùng chung cây công ty) → **CUSTOM phòng** (`department_id`, chỉ phòng đó); `source_role_id` + "So sánh với bản gốc" | sao chép khi cần, không sao chép mặc định |
+| V8 | Thang scope: `OWN < DEPARTMENT < BRANCH < COMPANY < ORGANIZATION` (+ EXTERNAL `ASSIGNED < PARTNER`). **`DEPARTMENT` = node phòng/tổ của account + toàn bộ cây con** (dev chốt 2026-12-09, bỏ `DEPARTMENT_TREE`) | bỏ `GROUP`, `DEPARTMENT_TREE`; phạm vi do vị trí trong cây quyết định (giống Salesforce role hierarchy, Odoo `child_of`) |
+| V9 | Bản ghi (`OwnedEntity`): `company_id`, `owner_account_id`, `department_id` | không `group_id` |
+| V10 | Giữ `security_account_app_override` (§18.10) | xem 21.4 (4.2) |
+
+### 21.2 Bảng / Tables
+```
+core_department        id, company_id, parent_department_id, parent_path, code, name, manager_account_id, status
+                       unique (company_id, code); cha cùng company_id; độ sâu ≤ 3
+core_department_role   department_id, role_id                         PK (department_id, role_id)
+core_account_company   account_id, company_id, department_id NULL, is_default, status
+                       unique (account_id, company_id); INTERNAL: department_id cùng company_id
+security_account_role  account_id, company_id, role_id, include_children, assigned_by, assigned_at
+                       PK (account_id, company_id, role_id); FK (account_id, company_id) → core_account_company
+security_role          id, code, name, role_type SYSTEM|CUSTOM, company_id NULL, department_id NULL,
+                       source_role_id, category, user_types, status
+                       CHECK SYSTEM ⇒ company_id IS NULL AND department_id IS NULL
+                       CHECK department_id IS NOT NULL ⇒ company_id IS NOT NULL
+security_role_app · security_role_field_group · security_app · security_field_group   (giữ §16–§17)
+security_account_app_override                                                          (giữ §18.10)
+```
+
+### 21.3 Quy tắc / Rules
+- **R1** `core_department_role` chỉ trỏ tới role CUSTOM của công ty thuộc cây công ty của phòng, hoặc role riêng của **chính phòng đó**; không trỏ SYSTEM.
+- **R2** `security_account_role`: role CUSTOM của công ty X chỉ gán tại X / chi nhánh của X; role riêng của phòng P chỉ gán cho account đang ở P.
+- **R3** `role.category = account.category`, `account.user_type ∈ role.user_types`.
+- **R4** Chống leo thang: người gán / người tạo role riêng phải có ≥ quyền của role đó tại company đó.
+- **R5** Sửa role → hiện số phòng + số account bị ảnh hưởng trước khi lưu.
+- **R6** Cảnh báo phòng có thành viên nhưng không có role nào.
+- **R7** Cache `(account, branch)` evict khi: đổi phòng ban của account, sửa `core_department_role`, sửa role, gán/gỡ `security_account_role`, override thay đổi.
+
+**Quyền tại chi nhánh Y** = MAX từng thuộc tính (`viewScope`, `isWrite`, `writeScope`, `isPrint`, `isExport`, nhóm cột) của: role của phòng account đang ở tại Y ∪ `security_account_role` tại Y (∪ tại công ty cha nếu `include_children`) ∪ override còn hạn. `DEPARTMENT` = `department_id IN (:departmentIds)`, với `departmentIds` = phòng của account tại Y (`core_account_company.department_id`) + cây con (theo `parent_path`, ≤ 3 cấp, cache cùng quyền).
+EN: effective access at Y = per-attribute MAX over department roles, personal roles (plus parent-company roles with include_children) and live overrides; DEPARTMENT covers the account's department at Y plus its whole subtree.
+
+**Màn hình / Screens:** Phòng ban → tab **Role** (danh sách role của phòng) + **Quyền theo phòng ban** (ma trận app × quyền, ai có, từ role nào, ngoại lệ); Account → tab **Chi nhánh làm việc** (chi nhánh, phòng ban, role bổ sung); Role → **Đang dùng ở đâu** + **So sánh với bản gốc**; **Quyền thực tế** (nguồn: phòng / bổ sung / override).
+
+### 21.4 Review so với hệ thống khác / Review against other systems
+| tmsv2 | Tương đương | Nhận xét |
+|---|---|---|
+| Tách chức năng (role → app) / dữ liệu (scope theo cây phòng ban) | Salesforce Profile+Permission Set / Role Hierarchy; Dynamics Security Role / Business Unit | ✅ chuẩn |
+| Thang scope | Dynamics access level User → BU → Parent:Child BU → Organization | ✅ gần như giống hệt |
+| Role gắn phòng ban, kế thừa trực tiếp | SAP gán role gián tiếp qua org unit; Oracle role provisioning rule; Workday security group theo org | ✅ có tiền lệ |
+| Role bổ sung riêng | Salesforce permission set; Dynamics gán role cho user | ✅ |
+| Override có lý do + hạn | Azure PIM, SAP GRC Firefighter | ✅ |
+
+Điểm còn treo (assumption, chờ dev):
+- **3.1** Phòng cùng loại ở nhiều chi nhánh phải khai báo danh sách role nhiều lần. Giả định: role CUSTOM công ty dùng chung là đủ (nội dung role sửa 1 lần) + nút "sao chép danh sách role" giữa các phòng; chưa làm role theo loại phòng ban (D4).
+- **3.3** 1 account = 1 phòng / chi nhánh → kiêm nhiệm chỉ có thêm chức năng (role bổ sung), không thêm scope phòng thứ 2. Giả định: phase 1 chấp nhận; phase 2 cân nhắc `core_account_department` (`is_primary`).
+- **4.2** Override trùng vai trò với role bổ sung. Giả định: giữ override riêng (Q32).
+- Phase 2: phân tách nhiệm vụ (SoD) — cặp role xung đột, cảnh báo khi 1 phòng / 1 người gom cả hai.
+EN: model aligns with Dynamics/SAP/Oracle patterns; three review points are recorded as assumptions pending dev confirmation.
+
+### 21.5 Bỏ `DEPARTMENT_TREE` (dev chốt 2026-12-09) / DEPARTMENT_TREE dropped
+Lý do: ở node lá `DEPARTMENT` ≡ `DEPARTMENT_TREE` (admin không biết chọn gì); ở node phòng `DEPARTMENT` gần như rỗng vì bản ghi gắn `department_id` của tổ; cùng 1 role chạy khác nhau tuỳ chỗ gán. → 1 scope `DEPARTMENT` luôn gồm cây con; muốn thấy rộng hơn thì đứng ở node cao hơn. Mất: "đứng ở phòng nhưng chỉ thấy bản ghi gắn đúng node phòng" — hiếm; xử lý bằng scope `OWN` hoặc đặt người đó vào 1 tổ riêng.
+EN: one DEPARTMENT scope that always includes the subtree; reach comes from tree position. The rare "department node only" case is handled with OWN or a separate team.
+
+## 22. Đợt trả lời trước khi code + phân tích còn lại (2026-12-09) / Pre-coding answers + remaining analysis
+
+### 22.1 Đã chốt / Decided
+| # | Chốt | Ảnh hưởng thiết kế |
+|---|---|---|
+| Q37 | **A** — tính lúc chạy + cache | không có `security_account_app_permission`; Q33 bỏ |
+| Q29 | action nghiệp vụ nằm trong `isWrite` | `security_role_app` không thêm cột action |
+| Q30 | tách `isDelete` + **`deleteScope` riêng (D2, dev chốt)** | thêm `is_delete`, `delete_scope`; CHECK `is_delete = (delete_scope IS NOT NULL)`, `is_delete ⇒ is_write`, `rank(delete_scope) ≤ rank(write_scope)`; giống Dynamics / Odoo |
+| Q27 | nhóm cột 4 mức `HIDDEN < MASKED < READ < WRITE` | `security_role_field_group.level`; merge MAX; app khai báo nhóm → mặc định `HIDDEN`; `WRITE` cần `is_write` của app; trả lời Q28 |
+| Q20 | chưa cần người phụ trách | bỏ `owner_account_id`; `OWN` = `created_by`; `OwnedEntity` = `company_id` + `department_id` |
+| Q26 | INTERNAL bắt buộc có phòng ban mới có quyền | INTERNAL không phòng ban ⇒ không app nào + thông báo; bản ghi INTERNAL tạo luôn có `department_id` (NOT NULL cho INTERNAL). *Giả định:* EXTERNAL miễn, nhận role qua `security_account_role` |
+| D3 | thành viên = account, qua bảng User theo công ty | xem 22.5 |
+
+### 22.2 Q11 — có cần `user_type`? / Is `user_type` needed?
+| Hệ thống | Cách phân loại user |
+|---|---|
+| Odoo | 1 trục: Internal / Portal / Public. Khách hay nhà cung cấp là vai trò của **partner** gắn với user, không nằm trên user |
+| Salesforce | loại license: internal (Salesforce) / Customer Community / Partner Community; external user gắn Contact → Account; khách hay đối tác suy từ Account |
+| Dynamics 365 | internal = system user; bên ngoài = contact dùng portal, không phải system user |
+| Oracle OTM / TMS lớn | user nội bộ + "service provider" user cho nhà xe (gắn bản ghi nhà xe); tài xế là bản ghi **driver/resource**, đăng nhập app tài xế qua liên kết tới bản ghi đó |
+
+Nhận xét: mọi hệ thống chỉ có **1 trục internal / external** trên user; "loại" chi tiết (khách hàng / nhà xe / tài xế) **suy ra từ bản ghi liên kết**, không lưu trên user.
+**Đề xuất:** bỏ `user_type`. Giữ `category`; suy ra: tài xế = account có `tms_driver.account_id` (cả tài xế nội bộ lẫn tài xế nhà xe); khách / thầu phụ / carrier = vai trò của `core_partner` (partner-master). `security_role.user_types` → bỏ, chỉ kiểm `category`. Nếu sau cần chặn "role tài xế chỉ gán cho tài xế" → thêm `security_role.audience` lúc đó.
+EN: every system keeps a single internal/external axis; finer kinds come from the linked record. Recommend dropping user_type.
+
+### 22.3 Q31 — scope cho account bên ngoài / External scopes
+Account EXTERNAL không có phòng ban ⇒ cần scope riêng. Tham khảo: Salesforce **sharing set** (thấy bản ghi có Account = Account của user) + partner role User / Manager; Odoo portal record rule `partner_id child_of commercial_partner_id`; OTM service provider thấy shipment đã giao cho mình.
+
+**Đề xuất:**
+| Scope | Ý nghĩa | Ai dùng |
+|---|---|---|
+| `OWN` | bản ghi mình tạo **hoặc được giao cho mình** (cột người được giao khai báo theo app, vd `trip.driver_account_id`) | tài xế, nhân viên đối tác |
+| `PARTNER` | mọi bản ghi của đối tác mình: cột đối tác khai báo theo app (vd `order.customer_id`, `trip.subcontractor_id`) = `account.partner_id` | admin đối tác |
+
+- Thang EXTERNAL: `OWN < PARTNER`; INTERNAL: `OWN < DEPARTMENT < BRANCH < COMPANY < ORGANIZATION`. Role EXTERNAL chỉ chọn được `OWN` / `PARTNER`; role INTERNAL không chọn được `PARTNER`.
+- Gộp `ASSIGNED` vào `OWN` (1 khái niệm "của tôi" cho cả 2 loại account).
+- `AppDefinition` khai báo thêm `.partnerColumns(...)` và `.assigneeColumn(...)`; app không khai báo ⇒ role EXTERNAL không thêm được app đó (fail-fast).
+EN: external ladder OWN < PARTNER; OWN also covers "assigned to me"; partner/assignee columns declared per app.
+
+### 22.4 D5 — trưởng phòng quyết định điều gì? / What does the department head decide?
+| Hệ thống | Cách làm |
+|---|---|
+| Odoo | `hr.department.manager_id` (1 người); dùng cho duyệt nghỉ phép, chi phí, sơ đồ tổ chức |
+| Workday / Oracle HCM | 1 manager / supervisory org; các vai trò khác (HR partner…) gán theo org |
+| Dynamics 365 | BU không có trưởng; user có `manager` riêng cho hierarchy security |
+| of1-platform cũ | 3 vai Manager / Leader / Employee trong membership |
+
+Trong model v4, **quyền xem dữ liệu không phụ thuộc trưởng phòng**: trưởng phòng thấy cả phòng vì đứng ở node phòng + có role của phòng. `manager_account_id` chỉ dùng cho: hiển thị / sơ đồ tổ chức, liên hệ, và **định tuyến duyệt** sau này (gửi duyệt cho trưởng phòng).
+**Đề xuất:** 1 `manager_account_id` / node (phòng hoặc tổ — trưởng tổ = manager của node tổ); bỏ 3 vai Manager / Leader / Employee vì cây phòng ban đã thay vai trò "Leader". Ràng buộc: manager phải là account thuộc chính node đó (hoặc node cha).
+EN: the head does not drive permissions in v4; keep one manager per node for display and future approval routing.
+
+### 22.5 D3 — bảng User theo công ty / Company user table
+Dev muốn: thêm account vào **danh sách User của công ty** trước, phòng ban chỉ chọn account trong danh sách này. Đây chính là `core_account_company`. **Đề xuất đổi tên `core_company_user`** cho đúng nghĩa:
+```
+core_company_user   account_id, company_id (COMPANY | BRANCH), department_id NULL, is_default, status, joined_at
+                    unique (account_id, company_id)
+```
+Luồng: (1) admin thêm account vào chi nhánh → dòng `department_id = NULL`, trạng thái "chưa phân vị trí" (không vào app nào — Q26); (2) gán phòng / tổ → có role của phòng. Màn "User của công ty" lọc được người chưa phân vị trí. `security_account_role` FK kép → `core_company_user`.
+EN: the requested company user list is `core_account_company`; rename to `core_company_user`; users without a department are listed as unplaced and get no access.
+
+### 22.6 Chốt giả định + 4.2 hướng tốt hơn cho ngoại lệ (2026-12-09) / Assumptions confirmed + better options for exceptions
+- **Q26** OK — EXTERNAL không phòng ban, role qua `security_account_role`. **⚑ Cần review lại** khi làm cổng đối tác / app tài xế.
+- **D3** OK — `core_company_user`. **3.1** OK. **3.3** 1 account ≤ 1 phòng ban / 1 node công ty (COMPANY hoặc BRANCH); công ty / chi nhánh khác → phòng ban khác được. = `unique (account_id, company_id)` đã có.
+- **4.2** giữ override riêng. Phân tích thêm:
+
+| Hướng | Mô tả | Hệ thống tương tự | Đánh giá |
+|---|---|---|---|
+| O1 (hiện tại) | `security_account_role` (vĩnh viễn) + `security_account_app_override` (theo app, lý do, hạn) | — | ổn, nhưng "role tạm thời" (trực thay 2 tuần) phải dùng override từng app |
+| **O2** | O1 + thêm `reason` (tuỳ chọn) + `expires_at` (tuỳ chọn) vào `security_account_role` | Azure PIM eligible/active assignment có hạn; Okta time-bound group | ✅ gán **cả role** có hạn mà không cần override từng app; override chỉ còn cho ngoại lệ chi tiết 1 app |
+| O3 | Gộp 2 bảng thành 1 `security_account_grant` (type ROLE / APP) | — | ❌ bảng đa hình, ràng buộc rối |
+| **O4 (phase 2)** | **Uỷ quyền** `security_delegation (from_account, to_account, company_id, from, to, role_ids[])` — A nghỉ phép giao role cho B trong khoảng ngày | SAP substitution, Oracle delegated role, ERP VN (MISA, Fast) "uỷ quyền" | ✅ case ngoại lệ phổ biến nhất ở doanh nghiệp VN; tự hết hạn; truy vết "B làm thay A" |
+| **O5 (phase 2)** | Quy trình **xin quyền → duyệt** tạo override / role có hạn + **rà soát định kỳ** (quý) | SAP GRC access request, Okta access requests + certification | ✅ quản trị chặt; cần workflow |
+
+**Đề xuất:** phase 1 = **O2** (thêm 2 cột tuỳ chọn vào `security_account_role`, loader bỏ qua dòng hết hạn); giữ override cho ngoại lệ 1 app. Phase 2 = **O4 uỷ quyền** + **O5 xin/duyệt + rà soát**. Chờ dev chốt.
+EN: recommend O2 now (optional reason + expiry on personal roles), delegation and request/approve/review in phase 2.
+
+### 22.7 4.2 = O2 (dev chốt) + đề xuất role cho account EXTERNAL / 4.2 = O2 + external role proposal
+```
+security_account_role
+  account_id, company_id, role_id, include_children
+  reason      NULL      -- bắt buộc khi có expires_at
+  expires_at  NULL      -- NULL = vĩnh viễn
+  assigned_by, assigned_at
+  PK (account_id, company_id, role_id) · FK (account_id, company_id) → core_company_user
+```
+- Đơn vị cấp = cả role (trực thay, kiêm nhiệm, role EXTERNAL). Override chỉ còn cho ngoại lệ 1 app.
+- Loader bỏ `expires_at < now()`; job hằng ngày dọn + evict cache; màn "Quyền theo phòng ban" hiện role bổ sung là **ngoại lệ** kèm hạn + lý do.
+
+**Đề xuất (gắn ⚑ Q26, chờ dev):** SYSTEM `CUSTOMER_PORTAL` / `CARRIER_PORTAL` / `DRIVER` → công ty sao chép 1 lần thành CUSTOM → khi tạo account EXTERNAL, tự ghi role mặc định theo vai trò của `core_partner` (khách → CUSTOMER_PORTAL, thầu phụ / nhà xe → CARRIER_PORTAL, có `tms_driver` → DRIVER; nhiều vai trò → gán đủ, merge MAX). Đây là **copy** (khác kế thừa trực tiếp của phòng ban): đổi mặc định sau này không tự áp cho account cũ → nút "Áp lại role mặc định". Dòng tự gán: `assigned_by = system`, `reason = mặc định theo loại đối tác`.
+EN: 4.2 = O2 settled; external accounts get copied default roles by partner type (proposal, pending dev).
+
+### 22.8 Chia change (dev chốt 2026-12-09) / Change split
+| # | Change | Nội dung | Phụ thuộc |
+|---|---|---|---|
+| 1 | `rbac` | phòng ban (cây), `core_company_user`, danh mục app từ code, role 3 tầng, `security_role_app` (đủ cột), nhóm cột (lưu), role phòng ban + role bổ sung (O2) + override, loader cách A + cache, `@RpcMethod(app, op)`, UI quản trị | `company-hierarchy` |
+| 2 | `rbac-data-scope` | `ScopeContext` + `ScopeFilter` (search / getById / export / write / delete), `OwnedEntity.department_id` + backfill, `partnerColumns` / `assigneeColumn`, bulk | `rbac` |
+| 3 | `rbac-field` | áp HIDDEN / MASKED / READ / WRITE ở BE + VGrid / form, fail-fast cột | `rbac` |
+
+Giữa change 1 và 2: scope cấu hình được nhưng chưa lọc bản ghi (vẫn tách theo `company_id`). Có thể release 1 + 2 cùng lúc. Openspec change 1: `openspec/changes/rbac/`.
+EN: three changes in build order; scopes take effect only after change 2.
+
+## 23. Ảnh hưởng của `entity-base` (2026-12-10) / Impact of `entity-base`
+
+`entity-base` (`designs/of1-tmsv2/entity-base.md`, nhánh `ai/entity-base`) đổi nền dữ liệu trước khi code RBAC:
+
+| Trước (design §21–§22) | Sau (2026-12-10) |
+|---|---|
+| `core_company.id`, `core_account.id` VARCHAR(36) UUID | `BIGINT` IDENTITY, `PersistableEntity`; mọi `account_id` / `company_id` / `department_id` / `role_id` là `BIGINT` |
+| Đổi tên `core_account_company` giữ dữ liệu | Chưa có dữ liệu thật → **drop + tạo lại** `core_company_user` (`PersistableEntity`, unique `(account_id, company_id)`) |
+| `security_role`, `security_account_role` thêm cột | Drop + tạo lại, `PersistableEntity`; `assigned_by/at` = `created_by/created_time` |
+| `core_department`, override có "audit cols" | `CompanyEntity` (service gán `company_id` của node được chọn) |
+| Thiếu header → `companyId = null` | Thứ tự: header → `is_default` → link ACTIVE cũ nhất → null; company INACTIVE → 403 `COMPANY_INACTIVE` (resolver chưa chặn — làm trong `rbac`) |
+| `OwnedEntity` | Dev gọi **`OwnEntity`** (mức 3: `CompanyEntity` + `department_id`) — change `rbac-data-scope` |
+
+Fleet (`Vehicle`, `Transporter`, `GPSConfig`) đã là `CompanyEntity`, lọc theo công ty hiện tại — scope `BRANCH` đã có sẵn cho fleet trước change 2.
+Nhánh `ai/rbac` tách từ `ai/entity-base`. Openspec `openspec/changes/rbac/` đã cập nhật theo bảng trên (chưa code — dev 2026-12-10: chỉ cập nhật openspec).
+EN: entity-base moved ids to BIGINT, allows drop/recreate, adds the default-company rule and the `OwnEntity` name; openspec rbac updated accordingly, no code yet.

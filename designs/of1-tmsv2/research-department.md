@@ -69,8 +69,7 @@ core_department
   company_id          VARCHAR NOT NULL  FK core_company(id)   -- COMPANY hoặc BRANCH (Q1)
   code                VARCHAR(20) NOT NULL  ^[A-Z0-9_]{1,20}$  -- unique (company_id, code)
   name                VARCHAR(255) NOT NULL
-  parent_id           VARCHAR NULL  FK core_department(id)    -- cùng company_id
-  parent_path         TEXT NOT NULL  '/<id cha>/<id>/'
+  -- (bỏ parent_id / parent_path: không có phòng ban con — Q2 dev 2026-12-09; cấp dưới là security_group)
   manager_account_id  VARCHAR NULL  FK core_account(id)        -- phải là thành viên của company
   phone, email        VARCHAR NULL
   description         TEXT NULL
@@ -88,19 +87,19 @@ core_department_member
 
 Quy tắc dự kiến / Draft rules:
 - Account chỉ vào được phòng ban của company mà account đã có trong `core_account_company`.
-- Không ngừng phòng ban còn phòng con ACTIVE (giống `COMPANY_HAS_ACTIVE_CHILDREN`).
+- ~~Không ngừng phòng ban còn phòng con ACTIVE~~ — không áp dụng (không có phòng con, Q2).
 - Không xóa cứng; ngừng = INACTIVE. Ngừng công ty → phòng ban không tự ngừng (chỉ ẩn khi lọc).
 
 UI dự kiến (theo rule `rules/frontend.md` §1 popup → breadcrumb):
-- Editor **Công ty** và **Chi nhánh** thêm tab/khối **Phòng ban**: cây phòng ban + nút `+ Phòng ban` (chỉ khi company đã có id).
+- Editor **Công ty** và **Chi nhánh** thêm tab/khối **Phòng ban**: danh sách phẳng phòng ban + nút `+ Phòng ban` (chỉ khi company đã có id).
 - Click phòng ban → **breadcrumb** `Công ty BEE-HPH › Phòng Vận hành` (không popup chồng); trong đó: thông tin + danh sách thành viên (thêm / bỏ / đặt phòng chính / chọn trưởng phòng).
 
 ## 6. Câu hỏi cho dev / Questions for the dev
 
 | # | Câu hỏi | Đề xuất |
 |---|---|---|
-| Q1 | Phòng ban được tạo ở node nào: chỉ **BRANCH**, **COMPANY + BRANCH**, hay cả **ORGANIZATION** (phòng ban dùng chung cấp tập đoàn)? | COMPANY + BRANCH (công ty không có chi nhánh vẫn có phòng ban) |
-| Q2 | Có cần phòng ban **con** (Phòng Vận hành → Tổ Điều xe) không? | Có, tối đa 3 cấp |
+| Q1 | Phòng ban được tạo ở node nào: chỉ **BRANCH**, **COMPANY + BRANCH**, hay cả **ORGANIZATION** (phòng ban dùng chung cấp tập đoàn)? | COMPANY + BRANCH (công ty không có chi nhánh vẫn có phòng ban) — ✅ **dev 2026-12-09**: Department thuộc 1 node `core_company` (chi nhánh và công ty đều là company) |
+| Q2 | Có cần phòng ban **con** (Phòng Vận hành → Tổ Điều xe) không? | ~~Có, tối đa 3 cấp~~ — ✅ **dev 2026-12-09: Không**, dưới phòng ban là group |
 | Q3 | "Thành viên" là **account đăng nhập** (`core_account`) hay cần bảng **nhân viên** riêng (tài xế không có tài khoản)? | Account — tài xế để module Fleet |
 | Q4 | Có cần **loại** phòng ban (Vận hành / Kinh doanh / Kế toán / CSKH…) để TMS lọc theo nghiệp vụ không? | Có, danh mục cố định trong code (enum), tùy chọn |
 | Q5 | Vai trò trong phòng ban: chỉ **trưởng phòng** (1 người) hay giữ 3 vai `Manager / Leader / Employee` như platform cũ? | 1 trưởng phòng + thành viên thường |

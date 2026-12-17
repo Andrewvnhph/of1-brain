@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bill trip ER diagram</title>
+<meta name="claude:search" content="An entity-relationship diagram of a transport management data model: customer bills with stops and containers, freight units split from a bill with legs made of ordered stops, and vehicle trips with stops and execution events, linked to partner and fleet master data. A swimlane activity diagram shows who does what and when the bill status changes, nine worked flows, data-entry scenarios and mock list screens marking inline versus popup fields cover import, export and domestic moves for full-container, less-than-container and air cargo. Styled like a printed database review sheet, bilingual Vietnamese and English.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: engineering design note — calm, exact, nothing decorative
+   IDEA: a printed ER sheet from a database review binder, same sheet as the partner diagram
+   PICTURE: three columns left to right — bill, freight unit + leg, trip — masters on the top and bottom rows; then a worked example
+   COLOUR and TYPE: white and ink, red marks the leg layer and the actual subcontractor, slate dashed marks existing tables, amber marks columns added in rev 2; Source Serif 4 + Inter
+   LAYOUT: title + verdict, legend, diagram band, example band, then ruled tables */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#10191e);--ink:light-dark(#121212,#e6ecef);--mute:light-dark(#56636c,#9babb5);--red:light-dark(#e3120b,#ff6a5f);--slate:light-dark(#2e6f8e,#7fb6d1);--panel:light-dark(#e3ecf0,#1a2a33);--rule:light-dark(#c9d3d9,#2c3c46);--box:light-dark(#fff,#13212a);--fig:light-dark(#f7fafb,#0d161b);--amber:light-dark(#9a6400,#f0b54a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(4vw,16px)}
+.wrap{max-width:1300px;margin:0 auto}
+.tab{display:inline-block;background:var(--red);color:#fff;font:600 13px Inter,sans-serif;padding:4px 10px;margin-bottom:14px}
+h1{font:600 clamp(30px,4vw,44px)/1.05 "Source Serif 4",Georgia,serif;margin:0 0 14px;text-wrap:balance;max-width:30ch}
+h2{font:600 26px/1.15 "Source Serif 4",Georgia,serif;margin:0 0 6px}
+.lead{font-size:17px;max-width:76ch;margin:0 0 6px}
+.en{color:var(--mute);font-size:14px}
+p.en{max-width:78ch;margin:0 0 4px}
+.legend{display:flex;flex-wrap:wrap;gap:10px 26px;margin-top:20px;font-size:14px}
+.legend span{display:inline-flex;align-items:center;gap:8px}
+.sw{width:22px;height:14px;border:1.5px solid var(--ink);background:var(--box)}
+.sw.new{border-color:var(--red);border-width:2px}.sw.old{border:1.5px dashed var(--slate)}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--amber)}
+.figband{background:var(--fig);border-block:1px solid var(--rule)}
+.scroll{overflow-x:auto}
+figure{margin:0}
+svg.er{display:block;width:100%;height:auto}
+#er{min-width:980px}#ex{min-width:860px}
+figcaption{margin-top:14px;font-size:14px;color:var(--mute);max-width:92ch}
+svg.er text{font-family:Inter,system-ui,sans-serif;fill:currentColor}
+.bx{fill:var(--box);stroke:currentColor;stroke-width:1.3}
+.bx.new{stroke:var(--red);stroke-width:2.2}
+.bx.old{stroke:var(--slate);stroke-dasharray:5 4}
+.hd{fill:var(--panel)}
+.tn{font-weight:600;font-size:13px}
+.col{font-size:12px}
+.col.key{fill:var(--red)!important;font-weight:600}
+.col.pend{fill:var(--amber)!important;font-style:italic}
+.tag{font-size:10.5px;fill:var(--mute)!important}
+.ln{fill:none;stroke:currentColor;stroke-width:1.4}
+.ln.new{stroke:var(--red);stroke-width:2}
+.ln.old{stroke:var(--slate);stroke-dasharray:5 4}
+.ln.pend{stroke:var(--amber);stroke-dasharray:4 3}
+.lb{font-size:11.5px;fill:var(--mute)!important;paint-order:stroke;stroke:var(--fig);stroke-width:4px}
+.lb.new{fill:var(--red)!important;font-weight:600}
+.pill{fill:var(--panel);stroke:none}
+.warn{fill:var(--red)!important;font-weight:600;font-size:12px}
+.small{font-size:12px;color:var(--mute);margin-top:8px}
+table{border-collapse:collapse;width:100%;margin-top:14px;font-size:15px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:600;border-bottom:2px solid var(--ink)}
+code{font-size:13.5px;overflow-wrap:anywhere}
+section+section{border-top:1px solid var(--rule)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr));gap:24px 48px}
+html{scroll-padding-top:24px}
+nav.scroll{display:flex;gap:8px 20px;margin-top:22px;font-size:14px;padding-bottom:4px}
+nav a{color:var(--ink);white-space:nowrap;text-decoration-color:var(--rule);text-underline-offset:3px}
+.lane{fill:var(--panel);opacity:.55}
+.ll{font-size:12px;font-weight:600}
+.ln.neg{stroke:var(--red);stroke-dasharray:5 4;stroke-width:1.6}
+.ln.sys{stroke-dasharray:3 3;opacity:.7}
+.bx.sys{stroke-dasharray:4 3}
+.st{fill:var(--ink)}.stt{fill:var(--bg)!important;font-size:11.5px;font-weight:600}
+.cases{display:grid;gap:34px;margin-top:22px}
+.case{border-top:2px solid var(--ink);padding-top:14px}
+h3{font:600 22px/1.2 "Source Serif 4",Georgia,serif;margin:0 0 4px}
+.cg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px 36px;margin-top:12px}
+h4{font-size:13px;margin:0 0 6px;color:var(--mute);font-weight:600}
+.case ol{margin:0;padding:0;list-style:none;font-size:14px}
+.case li,.leg{padding:6px 0;border-bottom:1px solid var(--rule);font-size:14px}
+.ty{display:inline-block;font-size:11.5px;font-weight:600;padding:0 6px;border:1px solid currentColor;margin-right:6px}
+.ty.EMPTY_PICKUP,.ty.EMPTY_RETURN{color:var(--slate);border-style:dashed}
+.leg b{color:var(--red)}.leg span{color:var(--mute)}
+.chip{display:inline-block;font-size:11.5px;font-weight:600;background:var(--ink);color:var(--bg);padding:0 6px;margin-left:6px}
+.bill{margin:0;font-size:15px}
+.note{font-size:14px;color:var(--mute);margin:12px 0 0;max-width:92ch}
+.p21{color:var(--amber);font-style:italic}
+.bx.p21{stroke:var(--amber);stroke-dasharray:5 3;stroke-width:1.6}
+.mock{display:grid;font-size:12px;border:1px solid var(--rule);margin-top:12px;width:max-content}
+.mock>div{padding:6px 8px;border-right:1px solid var(--rule);border-bottom:1px solid var(--rule);overflow-wrap:anywhere}
+.mock .h{background:var(--panel);font-weight:600}
+.mock .ed{background:var(--box)}
+.mock .pp{color:var(--red);font-weight:600}
+.mock .cp{background:var(--fig);color:var(--mute)}
+.key3{display:flex;flex-wrap:wrap;gap:8px 22px;font-size:13px;margin-top:10px}
+.key3 i{display:inline-block;width:14px;height:12px;border:1px solid var(--rule);vertical-align:-1px;margin-right:6px}
+.screen{margin-top:30px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal}.stack td:empty{display:none}}
+.bx.lg{fill:var(--panel);stroke:var(--mute);stroke-width:1}.bx.neg{stroke:var(--red);stroke-dasharray:5 4;stroke-width:1.4}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
+<body>
+<section class="band"><div class="wrap">
+  <span class="tab">Design rev 2 + đề xuất rev 2.1 · 2026-12-14 · phần màu vàng chưa vào spec</span>
+  <h1>Chặng là danh sách điểm dừng giao cho một chuyến, nên mỗi đoạn có thể đi một xe, một thầu khác</h1>
+  <p class="lead">Bill giữ thầu <b>dự kiến</b>. Mỗi phần tách (1 xe / 1 container) mặc định có <b>1 chặng</b> đi qua mọi điểm của nó (cảng → kho → depot, như 1 tracking legacy). Khi trả rỗng hay hạ bãi chạy bằng xe khác, dùng <code>splitLeg</code> để tách chặng. Chuyến giữ xe, tài xế và thầu <b>bên ta trả tiền</b>. Event ở từng điểm tự đánh dấu xong; giao hàng và trả rỗng là 2 mốc riêng.</p>
+  <p class="en">EN: the bill keeps the planned subcontractor. Each freight unit has one leg through all its stops by default, split on demand. The trip holds vehicle, driver and the paid subcontractor. Events complete each stop; cargo delivery and empty return are separate milestones.</p>
+  <div class="legend">
+    <span><i class="sw"></i>bảng mới của change <code>tms-bill-trip</code> / new table</span>
+    <span><i class="sw new"></i>chặng + điểm của chặng — điểm khác legacy / the leg layer</span>
+    <span><i class="sw old"></i>bảng đã có (partner, xe, tài xế, location) / existing table</span>
+    <span><i class="dot"></i>bảng / cột đề xuất rev 2.1, chờ duyệt / proposed in rev 2.1</span>
+  </div>
+  <nav class="scroll" aria-label="Mục / Sections"><a href="#er-sec">Sơ đồ entity</a><a href="#act">Sơ đồ hành động</a><a href="#rules">Event → điểm xong</a><a href="#matrix">Nhập / Xuất / Nội địa</a><a href="#c1">9 ví dụ</a><a href="#input">Kịch bản nhập liệu</a><a href="#ui">List hay popup</a><a href="#two">Ví dụ 2 thầu</a><a href="#mig">Migrate legacy</a><a href="#tables">Liên kết · Legacy</a><a href="#q">Q1–Q5</a></nav>
+</div></section>
+
+<section class="band figband" id="er-sec"><div class="wrap">
+  <figure>
+    <div class="scroll"><svg id="er" class="er" viewBox="0 -14 1300 914" role="img" aria-label="ER diagram in three columns. Left: tms_bill with child tables tms_bill_container, tms_bill_stop and tms_bill_item. Middle: tms_freight_unit, which references the bill and optionally one container, and tms_freight_unit_leg, which references the freight unit and optionally a trip. Middle bottom: tms_freight_unit_leg_stop, the ordered stops of a leg, each pointing to a bill stop and, once assigned, to a trip stop. Right: tms_trip with tms_trip_event and tms_trip_stop. Top row: core_partner, referenced by the bill for customer, bill-to, carrier and planned subcontractor, and by the trip for the actual subcontractor; tms_fleet_vehicle and tms_fleet_transporter, referenced by the trip and owned by a partner (the fleet table is dropped). Bottom: core_location, referenced by bill stops and trip stops."></svg></div>
+    <figcaption>Đường đỏ là 3 liên kết của lớp chặng:
+      <code>leg.trip_id</code> (chặng chạy chuyến nào),
+      <code>leg_stop.trip_stop_id</code> (điểm của chặng nằm ở điểm nào của chuyến; stop chuyến được sinh từ đây),
+      và <code>trip.subcontractor_partner_id</code> (thầu bên ta trả tiền).
+      Thầu dự kiến nằm ở <code>tms_bill</code>, có thể override theo phần tách (chấm đỏ nhập vào cùng đường).
+      Mọi bảng là <code>CompanyEntity</code>, trừ <code>tms_freight_unit_leg_stop</code> (bảng con, đọc qua chặng).
+      PIC / salesman / điều vận trỏ <code>core_account</code>; container / kiện trỏ <code>core_unit</code> theo id; <b>loại xe lưu chuỗi</b> (mã, vd <code>5T</code>, <code>40HC</code>; chọn từ <code>core_unit</code> nhóm xe, như legacy <code>truckType</code> và <code>tms_fleet_vehicle.vehicle_type</code>). Hai bảng này không vẽ cho gọn.
+      Bảng <code>tms_trip_stop_leg</code> của rev 1 đã bỏ.
+      <b>Đội xe nhà cũng là 1 thầu</b> (quyết định dev 2026-12-14, như SAP TM / Odoo / D365): mỗi công ty có 1 partner tự thân (<code>own_company</code>, role SUBCONTRACTOR); <b>bỏ bảng <code>tms_fleet</code></b> (chưa chia nhóm đội) — xe và tài xế trỏ thẳng chủ là partner qua <code>owner_partner_id</code>, nên thầu dự kiến, thầu của chuyến và chủ xe luôn là partner, chi phí trả cho partner tự thân là chi phí nội bộ. Khung và cột màu vàng là đề xuất rev 2.1: <code>tms_vehicle_type</code> (sức chở để cảnh báo / đề xuất tách), <code>tms_freight_unit_item</code> (dòng hàng nào lên xe nào), số thực tế, điểm giao / trả theo cont, cột migrate legacy.
+      <br>EN: the three red links carry the leg layer. Trip stops are generated from leg stops. Every table is company-scoped except the leg-stop child. The rev 1 link table is gone.</figcaption>
+  </figure>
+</div></section>
+
+<section class="band" id="act"><div class="wrap">
+  <h2>Sơ đồ hành động: ai làm gì, hệ thống tự làm gì, bill đổi trạng thái lúc nào</h2>
+  <p class="en">EN: activity diagram — who does what, what the system does by itself, and when the bill status changes.</p>
+  <figure style="margin-top:16px">
+    <div class="scroll"><svg id="flow" class="er" viewBox="0 0 1240 430" role="img" aria-label="Swimlane activity diagram with lanes for sales, dispatcher, subcontractor or driver, system and bill status. Sales creates and confirms the bill. The dispatcher splits it, the system creates default legs, the dispatcher assigns legs to trips, the system generates trip stops, the dispatcher sets vehicle, driver and subcontractor and sends the trip. The subcontractor accepts or rejects; a rejection returns to the dispatcher. The driver records events at each stop; the system completes stops and rolls statuses up, completes and locks the trip, and sales closes the bill. A failed delivery returns to the assignment step through redeliver. Bill status moves DRAFT, CONFIRMED, PLANNING, PLANNED, IN_TRANSIT, DELIVERED."></svg></div>
+    <figcaption>Xác nhận bill ⇒ hệ thống tự tạo 1 phần tách chứa toàn bộ hàng (FCL: 1 / cont); hàng vượt sức chở loại xe thì kèm <b>đề xuất tách</b>, điều vận xem rồi bấm Áp dụng — không tự tách (quyết định dev 2026-12-14). Đường liền: người làm. Đường chấm: hệ thống tự làm. Đường đỏ đứt: nhánh ngoại lệ (thầu từ chối ⇒ đổi xe / thầu rồi gửi lại; giao thất bại ⇒ <code>redeliver</code> tạo chặng mới ⇒ gán lại). Bill chỉ có 3 trạng thái do người bấm (<code>DRAFT</code> → <code>CONFIRMED</code>, đóng <code>COMPLETED</code>, huỷ); còn lại hệ thống tự tính.<br>EN: solid = people, dotted = system, red dashed = exceptions (rejection, failed delivery). People set only draft, confirmed, completed and cancelled; the system derives the rest.</figcaption>
+  </figure>
+</div></section>
+
+<section class="band" id="rules"><div class="wrap">
+  <h2>Event nào làm xong điểm nào</h2>
+  <p class="en">EN: which event completes which stop type.</p>
+  <table class="stack">
+    <thead><tr><th>Loại điểm / Stop type</th><th>Event hoàn thành / Completing event</th><th>Ghi chú / Note</th></tr></thead>
+    <tbody id="evr"></tbody>
+  </table>
+  <p class="small">Event khác (<code>ARRI</code>, <code>DEPA</code>, <code>STUF</code>, <code>STRP</code>) chỉ ghi giờ thực tế. Mã theo DCSA Track &amp; Trace. Dòng màu vàng là đề xuất rev 2.1, chưa vào spec.</p>
+</div></section>
+
+<section class="band figband" id="matrix"><div class="wrap">
+  <h2>9 tổ hợp Nhập / Xuất / Nội địa × FCL / LCL / Air dùng chung một mô hình</h2>
+  <p class="en">EN: all nine direction × mode combinations use the same model; only the bill stops and the split strategy change.</p>
+  <div class="scroll"><table>
+    <thead><tr><th></th><th>FCL (container)</th><th>LCL / LTL (hàng lẻ)</th><th>Air (hàng không)</th></tr></thead>
+    <tbody id="mx"></tbody>
+  </table></div>
+  <section class="cases" id="cases" aria-label="8 ví dụ đầy đủ / eight full examples"></section>
+  <p class="small">Dữ liệu ví dụ (mã bill, kho, biển số, giờ cut-off) là minh hoạ. / Sample data for illustration.</p>
+</div></section>
+
+<section class="band" id="input"><div class="wrap">
+  <h2>Kịch bản nhập liệu: 80% bill gõ thẳng trên list như Excel, bill phức tạp mới mở popup</h2>
+  <p class="en">EN: data-entry scenarios — most bills are typed straight into the list like a spreadsheet (as in legacy); only complex bills open the popup editor.</p>
+  <table class="stack">
+    <thead><tr><th>#</th><th>Ai / Who</th><th>Kịch bản / Scenario</th><th>Màn · cách nhập / Screen · how</th><th>Kết quả / Result</th></tr></thead>
+    <tbody id="sc"></tbody>
+  </table>
+  <p class="small">Dòng màu vàng là đề xuất làm sau v1. Legacy: list bill có ~80 cột, 47 cột sửa trực tiếp, có fill-down và khoá ô theo dòng (<code>designs/of1-tms/tms-bill-list-v2.md</code> §19–22).</p>
+</div></section>
+
+<section class="band figband" id="ui"><div class="wrap">
+  <h2>Sửa trực tiếp trên list hay mở popup</h2>
+  <p class="en">EN: what is edited inline on the main list and what needs a popup.</p>
+  <p class="lead" style="font-size:16px;margin-top:10px">Quy tắc: <b>trường 1-1 của chính dòng</b> và hay dùng ⇒ sửa trên list. <b>Danh sách con (1-n)</b>, thao tác cần xem trước / xác nhận / lý do, trường ít dùng ⇒ popup (breadcrumb, không popup lồng popup). <b>Số tính ra</b> không bao giờ sửa. Ô bị khoá theo trạng thái dòng (như <code>_vgridLockFields</code> của legacy).</p>
+  <p class="en">EN: one-to-one, frequent fields of the row are inline; child lists, actions needing a preview, confirmation or reason, and rare fields go to a popup; computed values are never editable; cells lock by row state.</p>
+  <div class="key3"><span><i style="background:var(--box)"></i>sửa trên list / inline</span><span><i style="border-color:var(--red)"></i><b style="color:var(--red)">▸</b> mở popup / opens popup</span><span><i style="background:var(--fig)"></i>tính ra, chỉ đọc / computed</span></div>
+  <div id="screens"></div>
+</div></section>
+
+<section class="band" id="two"><div class="wrap">
+  <h2>Ví dụ: book thầu A, chạy thật bằng thầu A, thầu B và xe nhà</h2>
+  <p class="en">EN: example — one import FCL bill booked with subcontractor A, actually run by A, B and an in-house truck.</p>
+  <figure style="margin-top:16px">
+    <div class="scroll"><svg id="ex" class="er" viewBox="0 0 1240 380" role="img" aria-label="Worked example. Bill BL2612/000123, import FCL with two 40HC containers, planned subcontractor A. It splits into freight unit FU-1 for container MSKU1234565 with one leg port to warehouse to depot, and FU-2 for container TGHU7654321 whose leg was split at the warehouse into a cargo leg and an empty-return leg. FU-1's leg runs on trip TR-01 by subcontractor A. FU-2's main leg runs on trip TR-02 by subcontractor B, flagged as a subcontractor mismatch. FU-2's empty return runs the next day on trip TR-03 with an in-house truck."></svg></div>
+    <figcaption>FU-1 giữ chặng mặc định (1 xe chạy cả cảng → kho → depot, như 1 tracking legacy). FU-2 được <code>splitLeg</code> tại kho vì trả rỗng chạy xe nhà hôm sau. Legacy phải ghi đè <code>vendorId</code> / <code>fleetId</code> (<code>updateVendor</code>); ở v2 cả ba chuyến cùng tồn tại, bill bật cờ <b>lệch thầu</b> vì TR-02 là thầu B và TR-03 là đội nhà (cũng là 1 thầu — partner tự thân). Bill thành <code>DELIVERED</code> ngay khi có POD ở kho của cả 2 container; "còn 1 cont chờ trả rỗng" hiện riêng cho tới khi TR-03 ghi <code>GTIN</code> rỗng ở depot.<br>EN: FU-1 keeps the default single leg; FU-2 is split at the warehouse because the empty return runs on an in-house truck the next day. The bill is DELIVERED once both containers have POD; the pending empty return is tracked separately.</figcaption>
+  </figure>
+  <p class="small">Dữ liệu ví dụ (mã, biển số, container) là minh hoạ. / Sample data for illustration.</p>
+</div></section>
+
+<section class="band figband" id="mig"><div class="wrap">
+  <h2>Migrate legacy: danh mục trước, rồi bill đang mở; chi phí và lịch sử ở lại legacy chỉ đọc</h2>
+  <p class="lead">Mỗi bảng legacy đi qua một quy tắc. Đường đen là chép 1-1, đường vàng cần tra khớp hoặc đổi đơn vị, đường đỏ nét đứt là không chuyển. Chi tiết từng cột: <code>research-tms-legacy-migration.md</code>.</p>
+  <p class="en">EN: every legacy table goes through one rule. Black = 1-to-1 copy, amber = needs a lookup or conversion, red dashed = not migrated. Column detail is in the migration research doc.</p>
+  <div class="key3"><span><i style="border-color:var(--ink)"></i>chép 1-1 / direct</span><span><i style="border:1.5px dashed var(--amber)"></i>tra khớp / đổi / lookup or convert</span><span><i style="border:1.5px solid var(--red)"></i>lớp chính: tracking ⇒ phần tách + chặng</span><span><i style="border:1.5px dashed var(--red)"></i>không chuyển / not migrated</span></div>
+  <figure class="scroll" style="margin-top:18px"><div style="min-width:1040px"><svg class="er" id="migmap" viewBox="0 0 1300 810" role="img" aria-labelledby="migmapt"><title id="migmapt">Sơ đồ ánh xạ dữ liệu legacy sang v2: danh mục, bill, phần tách, chuyến, và phần không chuyển</title><defs><marker id="ma" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><text class="ll" x="10" y="20">Legacy (of1-tms cũ)</text><text class="ll" x="400" y="20">Quy tắc chuyển / rule</text><text class="ll" x="930" y="20">v2</text><rect class="lane" x="0" y="34" width="1300" height="186"/><text class="ll" x="10" y="54">Bước 1 · Danh mục / master data</text><rect class="bx lg" x="10" y="64" width="330" height="42"/><text class="tn" x="20" y="81">VehicleFleet</text><text class="tag" x="20" y="97">EXTERNAL / INTERNAL_COMPANY</text><rect class="pill" x="400" y="64" width="470" height="42" rx="4"/><text class="col" x="410" y="81">EXTERNAL ⇒ khớp MST / mã BFS One</text><text class="col pend" x="410" y="97">INTERNAL ⇒ partner tự thân</text><rect class="bx" x="930" y="64" width="360" height="42"/><text class="tn" x="940" y="81">core_partner</text><text class="tag" x="940" y="97">+ role SUBCONTRACTOR</text><path class="ln pend" marker-end="url(#ma)" d="M340,87 H396"/><path class="ln pend" marker-end="url(#ma)" d="M870,87 H926"/><rect class="bx lg" x="10" y="114" width="330" height="42"/><text class="tn" x="20" y="131">Vehicle · Transporter</text><text class="tag" x="20" y="147">biển số, tài xế, fleetId</text><rect class="pill" x="400" y="114" width="470" height="42" rx="4"/><text class="col" x="410" y="131">khớp biển số chuẩn hoá / CCCD; không khớp ⇒ tạo</text><text class="col pend" x="410" y="147">owner_partner_id = partner của fleetId</text><rect class="bx" x="930" y="114" width="360" height="42"/><text class="tn" x="940" y="131">tms_fleet_vehicle · _transporter</text><text class="tag" x="940" y="147">+ ref_legacy_id</text><path class="ln pend" marker-end="url(#ma)" d="M340,137 H396"/><path class="ln pend" marker-end="url(#ma)" d="M870,137 H926"/><rect class="bx lg" x="10" y="164" width="330" height="42"/><text class="tn" x="20" y="181">Tài khoản legacy</text><text class="tag" x="20" y="197">salesman, PIC, điều phối</text><rect class="pill" x="400" y="164" width="470" height="42" rx="4"/><text class="col" x="410" y="181">đổi id theo username / email</text><text class="col pend" x="410" y="197">không khớp ⇒ chỉ giữ tên</text><rect class="bx" x="930" y="164" width="360" height="42"/><text class="tn" x="940" y="181">core_account</text><text class="tag" x="940" y="197"></text><path class="ln pend" marker-end="url(#ma)" d="M340,187 H396"/><path class="ln pend" marker-end="url(#ma)" d="M870,187 H926"/><rect class="lane" x="0" y="228" width="1300" height="236"/><text class="ll" x="10" y="248">Bước 2 · Bill (chỉ type FORWARDER, bỏ IMS)</text><rect class="bx lg" x="10" y="258" width="330" height="42"/><text class="tn" x="20" y="275">lgc_tms_bill</text><text class="tag" x="20" y="291">+ customer, goods, forwarder_transport</text><rect class="pill" x="400" y="258" width="470" height="42" rx="4"/><text class="col" x="410" y="275">1-1 · direction / mode tra bảng · parse ngày chữ</text><text class="col " x="410" y="291">đổi đơn vị (tấn ⇒ kg) · processStatus ⇒ status</text><rect class="bx" x="930" y="258" width="360" height="42"/><text class="tn" x="940" y="275">tms_bill</text><text class="tag" x="940" y="291">ref_legacy_id · source = LEGACY</text><path class="ln" marker-end="url(#ma)" d="M340,281 H396"/><path class="ln" marker-end="url(#ma)" d="M870,281 H926"/><rect class="bx lg" x="10" y="308" width="330" height="42"/><text class="tn" x="20" y="325">Sender · Receiver · stop_location</text><text class="tag" x="20" y="341">+ địa chỉ trên tracking</text><rect class="pill" x="400" y="308" width="470" height="42" rx="4"/><text class="col" x="410" y="325">có locationId ⇒ dùng luôn</text><text class="col pend" x="410" y="341">không có ⇒ tạo core_location DRAFT (cần verify)</text><rect class="bx" x="930" y="308" width="360" height="42"/><text class="tn" x="940" y="325">tms_bill_stop</text><text class="tag" x="940" y="341">+ core_location DRAFT</text><path class="ln pend" marker-end="url(#ma)" d="M340,331 H396"/><path class="ln pend" marker-end="url(#ma)" d="M870,331 H926"/><rect class="bx lg" x="10" y="358" width="330" height="42"/><text class="tn" x="20" y="375">lgc_tms_good_item</text><text class="tag" x="20" y="391">dòng hàng</text><rect class="pill" x="400" y="358" width="470" height="42" rx="4"/><text class="col" x="410" y="375">1-1</text><text class="col " x="410" y="391"></text><rect class="bx" x="930" y="358" width="360" height="42"/><text class="tn" x="940" y="375">tms_bill_item</text><text class="tag" x="940" y="391"></text><path class="ln" marker-end="url(#ma)" d="M340,381 H396"/><path class="ln" marker-end="url(#ma)" d="M870,381 H926"/><rect class="bx lg" x="10" y="408" width="330" height="42"/><text class="tn" x="20" y="425">containerNo · sealNo</text><text class="tag" x="20" y="441">tracking &gt; chuỗi của bill &gt; item</text><rect class="pill" x="400" y="408" width="470" height="42" rx="4"/><text class="col" x="410" y="425">tách số, 1 dòng / cont, loại cont ⇒ core_unit</text><text class="col pend" x="410" y="441">sai check digit ⇒ nhập kèm cờ, không chặn</text><rect class="bx" x="930" y="408" width="360" height="42"/><text class="tn" x="940" y="425">tms_bill_container</text><text class="tag" x="940" y="441"></text><path class="ln pend" marker-end="url(#ma)" d="M340,431 H396"/><path class="ln pend" marker-end="url(#ma)" d="M870,431 H926"/><rect class="lane" x="0" y="472" width="1300" height="186"/><text class="ll" x="10" y="492">Bước 2 · Phần tách, chặng, chuyến</text><rect class="bx lg" x="10" y="502" width="330" height="42"/><text class="tn" x="20" y="519">lgc_fleet_vehicle_trip_goods_tracking</text><text class="tag" x="20" y="535">1 dòng = 1 xe / 1 cont</text><rect class="pill" x="400" y="502" width="470" height="42" rx="4"/><text class="col" x="410" y="519">1 tracking = 1 phần tách + 1 chặng</text><text class="col " x="410" y="535">điểm: lấy rỗng → lấy → giữa → giao → trả rỗng</text><rect class="bx new" x="930" y="502" width="360" height="42"/><text class="tn" x="940" y="519">tms_freight_unit + leg + leg_stop</text><text class="tag" x="940" y="535">split_source = DEFAULT</text><path class="ln new" marker-end="url(#ma)" d="M340,525 H396"/><path class="ln new" marker-end="url(#ma)" d="M870,525 H926"/><rect class="bx lg" x="10" y="552" width="330" height="42"/><text class="tn" x="20" y="569">lgc_fleet_vehicle_trip</text><text class="tag" x="20" y="585">vehicleLabel, driverFullName…</text><rect class="pill" x="400" y="552" width="470" height="42" rx="4"/><text class="col" x="410" y="569">1-1 · bản chụp xe / tài xế chép thẳng</text><text class="col " x="410" y="585">taskStatus ⇒ status; DONE ⇒ khoá</text><rect class="bx" x="930" y="552" width="360" height="42"/><text class="tn" x="940" y="569">tms_trip</text><text class="tag" x="940" y="585">vehicle_id nếu khớp</text><path class="ln" marker-end="url(#ma)" d="M340,575 H396"/><path class="ln" marker-end="url(#ma)" d="M870,575 H926"/><rect class="bx lg" x="10" y="602" width="330" height="42"/><text class="tn" x="20" y="619">pickupSuccess · deliverySuccess</text><text class="tag" x="20" y="635">cờ trên tracking</text><rect class="pill" x="400" y="602" width="470" height="42" rx="4"/><text class="col" x="410" y="619">sinh event PICK / POD, source = LEGACY</text><text class="col " x="410" y="635">⇒ điểm xong ⇒ roll-up tự tính trạng thái</text><rect class="bx" x="930" y="602" width="360" height="42"/><text class="tn" x="940" y="619">tms_trip_event</text><text class="tag" x="940" y="635"></text><path class="ln" marker-end="url(#ma)" d="M340,625 H396"/><path class="ln" marker-end="url(#ma)" d="M870,625 H926"/><rect class="lane" x="0" y="666" width="1300" height="136"/><text class="ll" x="10" y="686">Không chuyển / not migrated</text><rect class="bx lg" x="10" y="696" width="330" height="42"/><text class="tn" x="20" y="713">lgc_fleet_vehicle_trip_route</text><text class="tag" x="20" y="729">chỉ có nhãn, không location id</text><rect class="pill" x="400" y="696" width="470" height="42" rx="4"/><text class="col" x="410" y="713">không chuyển</text><text class="col " x="410" y="729">sinh lại từ điểm của chặng</text><rect class="bx neg" x="930" y="696" width="360" height="42"/><text class="tn" x="940" y="713">tms_trip_stop</text><text class="tag" x="940" y="729">sinh lại</text><path class="ln neg" marker-end="url(#ma)" d="M340,719 H396"/><path class="ln neg" marker-end="url(#ma)" d="M870,719 H926"/><rect class="bx lg" x="10" y="746" width="330" height="42"/><text class="tn" x="20" y="763">Chi phí · chứng từ · log · GPS</text><text class="tag" x="20" y="779">bill_fee, selling / buying, lolo…</text><rect class="pill" x="400" y="746" width="470" height="42" rx="4"/><text class="col" x="410" y="763">giữ ở legacy, chỉ đọc</text><text class="col " x="410" y="779">chờ change tms-charge</text><rect class="bx neg" x="930" y="746" width="360" height="42"/><text class="tn" x="940" y="763">(legacy chỉ đọc)</text><text class="tag" x="940" y="779"></text><path class="ln neg" marker-end="url(#ma)" d="M340,769 H396"/><path class="ln neg" marker-end="url(#ma)" d="M870,769 H926"/></svg></div>
+  <figcaption>Bill IMS không chuyển (dev chốt). Lịch sử bill đã xong để legacy chỉ đọc (<code>assumption</code>, phương án B). / EN: IMS bills are skipped; completed history stays read-only in legacy (assumption, option B).</figcaption></figure>
+
+  <h3 style="margin-top:40px">Quy trình 6 bước / Six-step run</h3>
+  <figure class="scroll" style="margin-top:12px"><div style="min-width:1040px"><svg class="er" id="migpipe" viewBox="0 0 1300 246" role="img" aria-labelledby="migpipet"><title id="migpipet">Quy trình migrate 6 bước: chuẩn bị, danh mục, dry-run, làm sạch, cutover, chạy song song</title><defs><marker id="mb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><rect class="bx" x="6" y="40" width="190" height="150"/><rect class="hd" x="7" y="41" width="188" height="28"/><text class="tn" x="16" y="59">0 · Chuẩn bị</text><text class="col" x="16" y="92">changeset partner 2.1</text><text class="col" x="16" y="116">core_location.verify_status</text><text class="col" x="16" y="140">ref_legacy_id xe / tài xế</text><text class="col" x="16" y="164">bảng đổi id tài khoản</text><path class="ln" marker-end="url(#mb)" d="M196,115 H221"/><rect class="bx" x="224" y="40" width="190" height="150"/><rect class="hd" x="225" y="41" width="188" height="28"/><text class="tn" x="234" y="59">1 · Danh mục</text><text class="col" x="234" y="92">partner + partner tự thân</text><text class="col" x="234" y="116">location (+ DRAFT)</text><text class="col" x="234" y="140">xe / tài xế + owner</text><text class="col" x="234" y="164">tài khoản</text><path class="ln" marker-end="url(#mb)" d="M414,115 H439"/><rect class="bx" x="442" y="40" width="190" height="150"/><rect class="hd" x="443" y="41" width="188" height="28"/><text class="tn" x="452" y="59">2 · Dry-run bill</text><text class="col" x="452" y="92">bill đang mở + tracking</text><text class="col" x="452" y="116">+ chuyến + event</text><text class="col" x="452" y="140">báo lỗi từng dòng</text><text class="col" x="452" y="164">đối soát số lượng</text><path class="ln" marker-end="url(#mb)" d="M632,115 H657"/><rect class="bx" x="660" y="40" width="190" height="150"/><rect class="hd" x="661" y="41" width="188" height="28"/><text class="tn" x="670" y="59">3 · Làm sạch</text><text class="col" x="670" y="92">verify location DRAFT</text><text class="col" x="670" y="116">sửa cont sai check digit</text><text class="col" x="670" y="140">khớp xe / partner thiếu</text><text class="col key" x="670" y="164">lặp tới khi hết lỗi chặn</text><path class="ln" marker-end="url(#mb)" d="M850,115 H875"/><rect class="bx new" x="878" y="40" width="190" height="150"/><rect class="hd" x="879" y="41" width="188" height="28"/><text class="tn" x="888" y="59">4 · Cutover</text><text class="col" x="888" y="92">ngừng tạo bill trên legacy</text><text class="col" x="888" y="116">import thật bill đang mở</text><text class="col" x="888" y="140">roll-up tính trạng thái</text><text class="col" x="888" y="164">đối soát kg / cont / chuyến</text><path class="ln" marker-end="url(#mb)" d="M1068,115 H1093"/><rect class="bx" x="1096" y="40" width="190" height="150"/><rect class="hd" x="1097" y="41" width="188" height="28"/><text class="tn" x="1106" y="59">5 · Chạy song song</text><text class="col" x="1106" y="92">chi phí vẫn ở legacy</text><text class="col" x="1106" y="116">legacy chỉ đọc</text><text class="col" x="1106" y="140">bật tms-charge, BFS One</text><text class="col" x="1106" y="164">rồi tắt legacy</text><path class="ln neg" marker-end="url(#mb)" d="M755,190 V216 H537 V194"/><text class="lb new" x="646" y="232" text-anchor="middle">còn lỗi chặn ⇒ chạy lại dry-run</text><text class="tag" x="6" y="24">Mọi bước idempotent theo ref_legacy_id: chạy lại không tạo trùng.</text></svg></div>
+  <figcaption>Bước 2–3 lặp đến khi dry-run không còn lỗi chặn. Bước 4 là lúc duy nhất legacy ngừng nhận bill mới. / EN: steps 2–3 repeat until the dry run has no blocking errors; step 4 is the only moment legacy stops taking new bills.</figcaption></figure>
+
+  <h3 style="margin-top:40px">Ví dụ: 1 bill nhập FCL 2 cont, 1 cont đã giao / Worked example</h3>
+  <div class="cg">
+   <div><h4>Legacy</h4><ol>
+    <li><b>lgc_tms_bill</b> 8812 · FORWARDER · Nhập FCL · vendorId = fleet "Thầu A" (EXTERNAL) · truckType 40HC · processStatus PROCESSING</li>
+    <li>Sender: Cảng Cát Lái (có locationId) · Receiver: "Kho KCN Tân Tạo, lô 12" (gõ tay, không locationId)</li>
+    <li><b>tracking</b> 5501 · cont MSKU1234565 · returnContainerLocation = Depot Phước Long · vehicleTripId = 7001 · pickupSuccess ✓ deliverySuccess ✓</li>
+    <li><b>tracking</b> 5502 · cont TGHU7654321 · chưa có chuyến</li>
+    <li><b>trip</b> 7001 · vehicleLabel 51C-123.45 · driverFullName "Lái xe 1" · fleetId = "Thầu A" · TRANSPORTING</li>
+    <li>bill_fee, buying charge của 5501</li>
+   </ol></div>
+   <div><h4>v2 sau migrate / after</h4><ol>
+    <li><b>tms_bill</b> ref_legacy_id 8812 · IMPORT / FCL · planned_subcontractor = partner Thầu A · planned_vehicle_type "40HC"</li>
+    <li><span class="ty PICKUP">PICKUP</span>Cát Lái · <span class="ty DELIVERY">DELIVERY</span>location <b>DRAFT</b> "Kho KCN Tân Tạo, lô 12" · <span class="ty EMPTY_RETURN">EMPTY_RETURN</span>Depot Phước Long</li>
+    <li><b>2 tms_bill_container</b> · FU-1 (5501) + chặng → TR-7001 · FU-2 (5502) + chặng <b>OPEN</b></li>
+    <li><b>tms_trip</b> ref 7001 · vehicle_id khớp 51C-123.45 · bản chụp "Lái xe 1" · thầu = Thầu A · IN_TRANSIT</li>
+    <li><b>tms_trip_event</b> PICK, POD (source LEGACY) ⇒ FU-1 <b>DELIVERED</b>, trả rỗng còn mở</li>
+    <li>Roll-up: 1 phần tách đã giao, 1 chặng OPEN ⇒ bill <b>IN_TRANSIT</b>. Chi phí ở lại legacy.</li>
+   </ol></div>
+  </div>
+  <p class="note">Bill có điểm DRAFT hiện cờ cảnh báo; người quản lý danh mục verify hoặc gộp vào location đã có. Chặng OPEN của FU-2 xuất hiện ngay ở màn "Chặng chờ điều xe". / EN: bills with a draft stop are flagged until master-data staff verify or merge it; FU-2's open leg shows up in the dispatch grid at once.</p>
+
+  <h3 style="margin-top:40px">Đổi trạng thái / Status mapping</h3>
+  <table class="stack"><thead><tr><th>Legacy</th><th>Giá trị</th><th>v2</th></tr></thead><tbody>
+   <tr><td>bill <code>processStatus</code></td><td>PLAN · PENDING · PROCESSING · DONE · CANCELED</td><td>DRAFT · CONFIRMED · (roll-up tính) · COMPLETED · CANCELLED</td></tr>
+   <tr><td>trip <code>taskStatus</code></td><td>PLAN · SUBMITTED_PLAN · TRANSPORTING · DONE</td><td>PLANNED · DISPATCHED · IN_TRANSIT · COMPLETED + khoá</td></tr>
+   <tr><td>tracking / trip <code>status</code>, <code>transporterStatus</code></td><td>NEED_CONFIRM · CONFIRMED · REJECT</td><td><code>dispatch_status</code> SENT · ACCEPTED · REJECTED</td></tr>
+   <tr><td>tracking cờ</td><td>pickupSuccess · deliverySuccess</td><td>event PICK · POD ⇒ điểm xong; bill DONE ⇒ coi như đã trả rỗng</td></tr>
+  </tbody></table>
+</div></section>
+
+<section class="band" id="tables"><div class="wrap two">
+  <div>
+    <h2>Các liên kết / Links</h2>
+    <table class="stack">
+      <thead><tr><th>Từ / From</th><th>Đến / To</th><th>Bội số</th><th>Ý nghĩa / Meaning</th></tr></thead>
+      <tbody id="links"></tbody>
+    </table>
+  </div>
+  <div>
+    <h2>Legacy → v2</h2>
+    <table class="stack">
+      <thead><tr><th>Legacy</th><th>v2</th></tr></thead>
+      <tbody id="map"></tbody>
+    </table>
+  </div>
+</div></section>
+
+<section class="band" id="q"><div class="wrap">
+  <h2>Q1–Q5 chốt theo bằng chứng legacy (dev xem lại) / settled by evidence</h2>
+  <table class="stack">
+    <thead><tr><th>#</th><th>Câu hỏi</th><th>Chốt / Decision</th><th>Bằng chứng / Evidence</th></tr></thead>
+    <tbody id="qs"></tbody>
+  </table>
+  <p class="small">Chi tiết: <code>designs/of1-tmsv2/tms-bill-trip.md</code> §9 · openspec <code>openspec/changes/tms-bill-trip/</code></p>
+</div></section>
+
+<script>
+{
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- ER diagram ---------- */
+const B=[
+ {x:40,y:20,w:320,t:'core_partner',g:'đã có · + cờ own_company (2.1): partner = chính công ty',k:'old',chip:1},
+ {x:385,y:20,w:290,t:'tms_vehicle_type (2.1)',g:'khoá = mã chuỗi · sức chở kg · CBM · dài thùng · %',k:'p21',chip:1},
+ {x:700,y:20,w:250,t:'tms_fleet_vehicle',g:'xe · + owner_partner_id (2.1)',k:'old',chip:1},
+ {x:975,y:20,w:300,t:'tms_fleet_transporter',g:'tài xế · + owner_partner_id (2.1)',k:'old',chip:1},
+ {x:490,y:830,w:300,t:'core_location',g:'cảng · depot · kho · địa chỉ',k:'old',chip:1},
+ {x:40,y:110,w:320,t:'tms_bill',g:'Bill / đơn khách',c:[
+  ['code · file_no'],['customer_partner_id →'],['bill_to_partner_id →'],['carrier_partner_id → hãng tàu/bay'],
+  ['planned_subcontractor_partner_id → (dự kiến)'],['planned_vehicle_type (chuỗi, vd 5T / 40HC)','pend'],['direction IMPORT/EXPORT/DOMESTIC'],['mode FCL/LCL/AIR/FTL/LTL'],
+  ['eta · etd · cut_off_time'],['requested_pickup / delivery from–to'],['packages · gross_weight_kg · volume_cbm'],['status (roll-up, không tăng version)'],['ref_legacy_id · ref_legacy_code · source','pend']]},
+ {x:40,y:392,w:320,t:'tms_bill_container',g:'1 dòng / cont',c:[['bill_id → · container_type_unit_id →'],['container_no (unique / bill, ISO 6346)'],['seal_no · gross_weight_kg'],['round_use_from_container_id → (street turn)'],['delivery_stop_id · return_stop_id →','pend']]},
+ {x:40,y:538,w:320,t:'tms_bill_stop',g:'điểm dừng có thứ tự',c:[['bill_id → · seq 10, 20…'],['stop_type EMPTY_PICKUP / PICKUP /'],['   DELIVERY / EMPTY_RETURN / CUSTOMS'],['location_id →'],['contact · window_from / to']]},
+ {x:40,y:701,w:320,t:'tms_bill_item',g:'dòng hàng (LCL/Air)',c:[['bill_id → · seq'],['description · packages'],['gross_weight_kg · volume_cbm · L×W×H'],['splittable · delivery_stop_id →','pend']]},
+ {x:490,y:110,w:300,t:'tms_freight_unit',g:'Phần tách',c:[['code · bill_id →'],['bill_container_id → (FCL, 0..1)'],['packages · weight · volume (phần riêng)'],['chargeable_weight_kg · actual_packages / _kg','pend'],['required_vehicle_type (chuỗi)','pend'],['planned_subcontractor_partner_id (override)'],['driver_instruction · dispatcher_account_id'],['cargo_status · empty_returned_at'],['split_source DEFAULT / SPLIT · ref_legacy_id','pend']]},
+ {x:490,y:342,w:270,t:'tms_freight_unit_item (2.1)',g:'tuỳ chọn',k:'p21',c:[['freight_unit_id → · bill_item_id →'],['packages · kg · CBM của dòng']]},
+ {x:490,y:538,w:300,t:'tms_freight_unit_leg',g:'Chặng',k:'new',c:[['freight_unit_id → · seq'],['trip_id → (NULL = chờ điều xe)','key'],['status OPEN/PLANNED/IN_TRANSIT/DONE/'],['   FAILED/CANCELLED · redelivery_of_leg_id']]},
+ {x:490,y:690,w:300,t:'tms_freight_unit_leg_stop',g:'điểm của chặng',k:'new',c:[['leg_id → · seq'],['bill_stop_id →'],['trip_stop_id → (khi gán chuyến)','key'],['done_at · done_event_id (event đúng loại)']]},
+ {x:930,y:110,w:320,t:'tms_trip',g:'Chuyến xe',c:[['code · trip_date'],['vehicle_id → · transporter_id → (bỏ fleet_id)'],['subcontractor_partner_id → (bên trả tiền)','key'],['vehicle_plate · driver_name (bản chụp)','pend'],['driver_phone · driver_id_no (bản chụp)','pend'],['vehicle_type (chuỗi) · trailer_no','pend'],['planned / actual start–end'],['status · dispatch_status (gửi / nhận / từ chối)'],['locked_at · locked_by'],['estimated_km · actual_km'],['ref_legacy_id · source','pend']]},
+ {x:930,y:358,w:320,t:'tms_trip_event',g:'event thực hiện',c:[['trip_id → · trip_stop_id · leg_id'],['event_code DEPA ARRI PICK DROP GTOT GTIN'],['   STUF STRP LOAD UNLOAD POD FAIL'],['empty_flag · event_time · source']]},
+ {x:930,y:504,w:320,t:'tms_trip_stop',g:'điểm dừng chuyến',c:[['trip_id → · seq'],['location_id → · stop_type'],['planned_arrival'],['actual_arrival · actual_departure']]},
+];
+const L=[
+ {p:[[200,110],[200,64]],l:['4 FK',208,92]},
+ {p:[[942,110],[942,96],[330,96],[330,64]],k:'new',l:['subcontractor_partner_id — thầu bên ta trả tiền',338,90,'new']},
+ {p:[[655,110],[655,64]],k:'pend',l:['loại xe (theo mã)',661,82]},
+ {p:[[560,342],[560,301]],k:'pend'},
+ {p:[[760,110],[760,96]],dot:[760,96]},
+ {p:[[975,110],[975,78],[900,78],[900,64]]},
+ {p:[[1180,110],[1180,64]]},
+ {p:[[760,20],[760,8],[300,8],[300,20]],k:'pend',l:['owner_partner_id — chủ xe / tài xế (đội nhà ⇒ partner tự thân)',420,2]},
+ {p:[[1100,20],[1100,8],[760,8]],k:'pend',noarrow:1},
+ {p:[[24,745],[24,330],[40,330]],l:['bill_id 1:n',0,0,'',1]},
+ {p:[[24,445],[40,445]],noarrow:1},{p:[[24,600],[40,600]],noarrow:1},{p:[[24,745],[40,745]],noarrow:1},
+ {p:[[490,160],[360,160]],l:['bill_id',425,152,'',0,'middle']},
+ {p:[[490,280],[455,280],[455,445],[360,445]],l:['0..1 cont',449,372,'',0,'end']},
+ {p:[[775,538],[775,301]],l:['freight_unit_id · 1..n chặng',769,480,'',0,'end']},
+ {p:[[640,690],[640,644]],l:['leg_id · 1..n điểm',648,672]},
+ {p:[[490,720],[430,720],[430,600],[360,600]],l:['bill_stop_id',366,592]},
+ {p:[[790,575],[860,575],[860,205],[930,205]],k:'new',l:['trip_id',798,567,'new']},
+ {p:[[790,740],[895,740],[895,557],[930,557]],k:'new',l:['trip_stop_id',800,732,'new']},
+ {p:[[1090,358],[1090,335]],l:['trip_id',1098,351]},
+ {p:[[1250,540],[1268,540],[1268,260],[1250,260]]},
+ {p:[[360,650],[395,650],[395,852],[490,852]],l:['location_id',402,846]},
+ {p:[[1250,590],[1282,590],[1282,852],[790,852]],l:['location_id',1000,846]},
+];
+const box=b=>{
+  if(b.chip){b.h=44;return `<rect class="bx ${b.k||''}" x="${b.x}" y="${b.y}" width="${b.w}" height="44"/><text class="tn" x="${b.x+10}" y="${b.y+19}">${esc(b.t)}</text><text class="tag" x="${b.x+10}" y="${b.y+36}">${esc(b.g)}</text>`}
+  b.h=38+17*b.c.length;
+  return `<rect class="bx ${b.k||''}" x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}"/><rect class="hd" x="${b.x+1}" y="${b.y+1}" width="${b.w-2}" height="25"/>`+
+   `<text class="tn" x="${b.x+10}" y="${b.y+18}">${esc(b.t)}</text><text class="tag" x="${b.x+b.w-10}" y="${b.y+18}" text-anchor="end">${esc(b.g)}</text>`+
+   b.c.map((c,i)=>`<text class="col ${c[1]||''}" x="${b.x+12}" y="${b.y+44+17*i}" xml:space="preserve">${esc(c[0])}</text>`).join('');
+};
+const line=e=>{
+  const pts=e.p.map(q=>q.join(',')).join(' ');
+  const mk=e.noarrow?'':` marker-end="url(#${e.k==='new'?'arN':e.k==='pend'?'arP':'ar'})"`;
+  let s=`<polyline class="ln ${e.k||''}" points="${pts}"${mk}/>`;
+  if(e.dot) s+=`<circle cx="${e.dot[0]}" cy="${e.dot[1]}" r="3.5" fill="var(--red)"/>`;
+  if(e.l){const [t,x,y,k,rot,anc]=e.l;
+    s+= rot?`<text class="lb" transform="translate(15,560) rotate(-90)" text-anchor="middle">${esc(t)}</text>`
+          :`<text class="lb ${k||''}" x="${x}" y="${y}" text-anchor="${anc||'start'}">${esc(t)}</text>`;}
+  return s;
+};
+const defs=`<defs>${[['ar','currentColor'],['arN','var(--red)'],['arP','var(--amber)']].map(([i,c])=>`<marker id="${i}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="${c}"/></marker>`).join('')}</defs>`;
+document.getElementById('er').innerHTML=defs+L.map(line).join('')+B.map(box).join('');
+
+/* ---------- worked example ---------- */
+const ex=[];
+const rect=(x,y,w,h,k)=>`<rect class="bx ${k||''}" x="${x}" y="${y}" width="${w}" height="${h}"/>`;
+const tx=(x,y,t,c,anc)=>`<text class="${c||'col'}" x="${x}" y="${y}" text-anchor="${anc||'start'}">${esc(t)}</text>`;
+ex.push(rect(20,120,260,120)+tx(32,146,'BL2612/000123','tn')+tx(32,168,'Nhập · FCL · 2 × 40HC')+tx(32,188,'cảng Cát Lái → kho KCN → depot')+tx(32,214,'thầu dự kiến: Thầu A','col key'));
+const fus=[[360,40,'FU-1 · MSKU1234565',[['Chặng 1','cảng → kho → depot',0]]],[360,210,'FU-2 · TGHU7654321',[['Chặng 1','cảng → kho',1],['Chặng 2 (splitLeg)','kho → depot',2]]]];
+const legY=[];
+fus.forEach(([x,y,t,legs])=>{
+  const h=40+legs.length*44;
+  ex.push(rect(x,y,300,h)+tx(x+12,y+24,t,'tn'));
+  legs.forEach((g,i)=>{const ly=y+36+i*44;legY[g[2]]=ly+16;
+    ex.push(`<rect class="pill" x="${x+12}" y="${ly}" width="276" height="32" rx="3"/>`+tx(x+22,ly+21,g[0],'col key')+tx(x+278,ly+21,g[1],'col','end'));});
+  ex.push(`<polyline class="ln" points="${x},${y+h/2} 320,${y+h/2} 320,180 280,180" marker-end="url(#ar2)"/>`);
+});
+const trips=[[860,20,'TR-01 · xe Thầu A','51C-123.45 · Lái xe 1','',0],[860,140,'TR-02 · Thầu B','51D-678.90 (nhập tay) · Lái xe 2','⚠ lệch thầu (dự kiến A)',1],[860,270,'TR-03 · đội nhà (partner tự thân)','50H-111.22 · Lái xe 3 · hôm sau','⚠ lệch thầu (dự kiến A)',2]];
+trips.forEach(([x,y,t,v,w,li])=>{
+  const h=w?96:76;
+  ex.push(rect(x,y,360,h,w?'new':'')+tx(x+12,y+24,t,'tn')+tx(x+12,y+46,v)+(w?tx(x+12,y+72,w,'warn'):''));
+  const ty=y+30;
+  ex.push(`<polyline class="ln new" points="660,${legY[li]} 760,${legY[li]} 760,${ty} ${x},${ty}" marker-end="url(#ar2N)"/>`);
+});
+ex.push(tx(700,14,'leg.trip_id','lb new'));
+const defs2=`<defs><marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker><marker id="ar2N" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--red)"/></marker></defs>`;
+document.getElementById('ex').innerHTML=defs2+ex.join('');
+
+/* ---------- tables ---------- */
+const links=[
+ ['tms_bill','core_partner','n:1 ×4','khách, bill-to, hãng tàu/bay, thầu dự kiến'],
+ ['tms_bill_container / _stop / _item','tms_bill','n:1','bảng con, xoá theo bill'],
+ ['tms_freight_unit','tms_bill','n:1','1 bill tách nhiều phần (nhiều xe)'],
+ ['tms_freight_unit','tms_bill_container','0..1:1','FCL: 1 cont thuộc đúng 1 phần tách'],
+ ['tms_bill_container','tms_bill_container','n:0..1','street turn: cont xuất dùng lại cont nhập ⇒ huỷ trả rỗng của cont nhập'],
+ ['tms_freight_unit_leg','tms_freight_unit','n:1','mặc định 1 chặng; splitLeg khi trả rỗng / hạ bãi chạy xe khác'],
+ ['tms_freight_unit_leg_stop','tms_freight_unit_leg','n:1','danh sách điểm có thứ tự của chặng'],
+ ['tms_freight_unit_leg_stop','tms_bill_stop','n:1','điểm nào của bill'],
+ ['tms_freight_unit_leg','tms_trip','n:0..1','gộp chặng nhiều bill / khách lên 1 chuyến; NULL = chờ điều xe'],
+ ['tms_freight_unit_leg_stop','tms_trip_stop','n:0..1','nằm ở điểm nào của chuyến; event ở đó đánh dấu xong'],
+ ['tms_freight_unit_leg','tms_freight_unit_leg','n:0..1','redelivery_of_leg_id: chặng giao lại sau FAIL'],
+ ['tms_trip','core_partner','n:0..1','thầu bên ta trả tiền (mặc định = chủ xe, cho sửa; đội nhà ⇒ partner tự thân, khoá)'],
+ ['tms_trip','tms_fleet_vehicle / _transporter','n:0..1','xe, tài xế: FK nếu có trong danh mục (NULL nếu nhập tay) + luôn lưu bản chụp biển số / tên / SĐT / CCCD trên chuyến; thầu mặc định = owner_partner_id của xe'],
+ ['tms_trip_stop','tms_trip','n:1','sinh lại từ leg stop khi gán / bỏ chặng'],
+ ['tms_trip_event','tms_trip','n:1','event → actual time + leg stop xong → chặng → phần tách → bill'],
+];
+document.getElementById('links').innerHTML=links.map(r=>`<tr>${r.map((c,i)=>`<td>${i<2?`<code>${esc(c)}</code>`:esc(c)}</td>`).join('')}</tr>`).join('');
+const map=[
+ ['lgc_tms_bill (~121 cột + 6 embedded)','tms_bill + _stop + _container + _item'],
+ ['sender / receiver embedded + stop_location','tms_bill_stop (stop_type)'],
+ ['container_no chuỗi 4096 + container_qty','tms_bill_container 1 dòng / cont'],
+ ['forwarder_transport.vendorId (thầu dự kiến — là id VehicleFleet, gồm cả đội nhà)','tms_bill.planned_subcontractor_partner_id = partner của đội xe (đội nhà ⇒ partner tự thân)'],
+ ['vehicle_trip_goods_tracking (~118 cột, có chi phí)','tms_freight_unit + tms_freight_unit_leg (không chi phí)'],
+ ['tracking.vehicleTripId','leg.trip_id (theo chặng)'],
+ ['pickup / return_container_location ở tracking','bill_stop EMPTY_PICKUP / EMPTY_RETURN trong chặng'],
+ ['vehicle_trip.fleetId + fleetLabel / vehicleLabel / driverFullName','tms_trip FK vehicle / transporter (nullable) + bản chụp vehicle_plate / driver_name (như vehicleLabel / driverFullName) + subcontractor_partner_id (fleetId ⇒ partner của đội)'],
+ ['vehicle_trip_route (không nối bill)','tms_trip_stop sinh từ leg_stop'],
+ ['transporterActivity, taskStatus set tay','tms_trip_event → leg stop xong → roll-up'],
+ ['editMode LOCKED','tms_trip.locked_at'],
+ ['TMSRoundUsed (RU)','tms_bill_container.round_use_from_container_id'],
+ ['client companyId (không kiểm quyền)','companyIds kiểm RBAC ở server'],
+ ['Selling / Buying / Lolo / DriverSalary charge, ShipmentFee, TMSBillCostItem','change tms-charge (sau)'],
+];
+document.getElementById('map').innerHTML=map.map(r=>`<tr><td><code>${esc(r[0])}</code></td><td><code>${esc(r[1])}</code></td></tr>`).join('');
+const qs=[
+ ['Q1','Thầu A thuê lại xe thầu B?','1 cột trên chuyến = bên ta trả tiền, mặc định theo chủ xe (owner_partner_id), cho sửa; xe B = FK hoặc chữ','legacy: chi phí mua lấy trip.fleetId (VTGTLogic:1471); thầu A tenant riêng đẩy xe B dạng chữ'],
+ ['Q2','Kéo / trả rỗng chạy xe khác?','Mặc định 1 chặng / phần tách; splitLeg khi cần','legacy: 1 tracking cảng → khách → depot; reviewer muốn tách mặc định — không theo'],
+ ['Q3','Gộp nhiều khách lên 1 chuyến?','Cho phép','legacy: Combine Trip hằng ngày, không kiểm khách'],
+ ['Q4','Xe / tài xế thầu nhập tay?','Cho phép + "lưu vào danh mục"','legacy: allowUserInput 37 chỗ / 10 màn'],
+ ['Q5','Phạm vi v1','Model + backend + bill + grid chặng / gán chuyến + trip editor + khoá + xem chéo công ty','chưa thay được legacy tới khi có tms-charge, BFS One, webhook thầu'],
+];
+document.getElementById('qs').innerHTML=qs.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('');
+
+/* ---------- activity diagram ---------- */
+const LT=[20,104,188,272,356],LH=[84,84,84,84,60];
+const lanes=['Sales / CS','Điều vận','Thầu / tài xế','Hệ thống','Trạng thái bill'];
+const CX=i=>150+i*140,BW=120,BH=52;
+const A=[
+ ['b1',0,0,'Tạo bill','điểm dừng · cont'],['b2',0,1,'Xác nhận','confirm'],
+ ['d1',1,2,'Xem đề xuất tách','áp dụng nếu cần'],['d2',1,3,'Gán chặng','vào chuyến'],['d3',1,4,'Xe · tài xế · thầu','gửi điều xe'],
+ ['t1',2,5,'Nhận / từ chối','respond'],['t2',2,6,'Ghi event','tại từng điểm'],
+ ['s1',3,2,'Tạo phần tách','mặc định + đề xuất','sys'],['s2',3,3,'Sinh điểm dừng','của chuyến','sys'],['s3',3,6,'Điểm xong','→ roll-up','sys'],['s4',3,7,'Chuyến xong','→ tự khoá','sys'],
+ ['b3',0,7,'Đóng bill','COMPLETED'],
+];
+const P={};A.forEach(a=>{P[a[0]]={x:CX(a[2])-BW/2,y:LT[a[1]]+(LH[a[1]]-BH)/2,l:a[1]}});
+const ed=(a,b)=>{const p=P[a],q=P[b];
+  if(p.l===q.l) return [[p.x+BW,p.y+BH/2],[q.x,q.y+BH/2]];
+  if(p.x===q.x) return [[p.x+BW/2,p.y+BH],[q.x+BW/2,q.y]];
+  const m=(p.x+BW+q.x)/2; return [[p.x+BW,p.y+BH/2],[m,p.y+BH/2],[m,q.y+BH/2],[q.x,q.y+BH/2]];};
+const E=[
+ [ed('b1','b2')],[ed('b2','s1'),'sys'],[[[430,288],[430,172]],'sys'],[ed('d1','d2')],[ed('d2','d3')],
+ [[[740,172],[740,230],[P.t1.x,230]]],[ed('t1','t2')],
+ [ed('d2','s2'),'sys'],[ed('t2','s3'),'sys'],[ed('s3','s4'),'sys'],[ed('s3','b3'),'sys'],
+ [[[850,204],[850,146],[770,146]],'neg',['từ chối',856,180]],
+ [[[1010,204],[1010,98],[590,98],[590,120]],'neg',['FAIL ⇒ redeliver ⇒ gán lại',800,92,'mid']],
+];
+const sts=[[0,'DRAFT'],[1,'CONFIRMED'],[2,'PLANNING'],[3,'PLANNED'],[6,'IN_TRANSIT'],[7,'DELIVERED']];
+let fs=`<defs><marker id="arF" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker><marker id="arFN" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--red)"/></marker></defs>`;
+fs+=lanes.map((n,i)=>(i%2===0?`<rect class="lane" x="0" y="${LT[i]}" width="1240" height="${LH[i]}"/>`:'')+`<text class="ll" x="10" y="${LT[i]+LH[i]/2+4}">${esc(n)}</text>`).join('');
+fs+=`<line class="ln sys" x1="${CX(0)}" y1="386" x2="${CX(7)}" y2="386"/>`;
+fs+=sts.map(([c,t])=>`<rect class="st" x="${CX(c)-52}" y="375" width="104" height="22" rx="2"/><text class="stt" x="${CX(c)}" y="390" text-anchor="middle">${t}</text>`).join('');
+fs+=E.map(([pts,k,l])=>`<polyline class="ln ${k||''}" points="${pts.map(q=>q.join(',')).join(' ')}" marker-end="url(#${k==='neg'?'arFN':'arF'})"/>`+(l?`<text class="lb ${k==='neg'?'new':''}" x="${l[1]}" y="${l[2]}" text-anchor="${l[3]?'middle':'start'}">${esc(l[0])}</text>`:'')).join('');
+fs+=A.map(a=>{const p=P[a[0]];return `<rect class="bx ${a[5]||''}" x="${p.x}" y="${p.y}" width="${BW}" height="${BH}"/><text class="tn" x="${p.x+BW/2}" y="${p.y+22}" text-anchor="middle">${esc(a[3])}</text><text class="col" x="${p.x+BW/2}" y="${p.y+40}" text-anchor="middle">${esc(a[4])}</text>`}).join('');
+document.getElementById('flow').innerHTML=fs;
+
+/* ---------- event rules ---------- */
+const TY={PICKUP:'Lấy hàng',DELIVERY:'Giao hàng',EMPTY_PICKUP:'Lấy rỗng',EMPTY_RETURN:'Trả rỗng',CUSTOMS:'Hải quan'};
+const evr=[
+ ['PICKUP · lấy hàng','PICK, LOAD',''],['','GTOT (hàng, ra cổng cảng)','đề xuất 2.1',1],
+ ['DELIVERY · giao hàng','POD, UNLOAD',''],['','GTIN (hàng, vào cổng cảng / kho hàng không)','đề xuất 2.1',1],
+ ['EMPTY_PICKUP · lấy rỗng','PICK hoặc GTOT, có cờ rỗng',''],
+ ['EMPTY_RETURN · trả rỗng','DROP hoặc GTIN, có cờ rỗng','trả rỗng xong ⇒ empty_returned_at'],
+ ['CUSTOMS / OTHER','DEPA (rời điểm)',''],
+ ['Mọi điểm','FAIL (bắt buộc lý do)','chặng FAILED ⇒ redeliver tạo chặng mới'],
+];
+document.getElementById('evr').innerHTML=evr.map(r=>`<tr${r[3]?' class="p21"':''}><td>${esc(r[0])}</td><td><code>${esc(r[1])}</code></td><td>${esc(r[2])}</td></tr>`).join('');
+
+/* ---------- matrix ---------- */
+const mx=[
+ ['Nhập / Import',['Cảng → kho khách → depot trả rỗng','c1'],['Kho CFS → 1..n điểm giao','c3'],['Kho hàng không → kho khách','c5']],
+ ['Xuất / Export',['Depot lấy rỗng → kho chủ hàng → cảng','c2'],['Kho chủ hàng → kho CFS, gộp nhiều bill','c4'],['Kho chủ hàng → kho hàng không trước cut-off','c6']],
+ ['Nội địa / Domestic',['Depot → điểm đóng → điểm giao → depot','c8'],['LTL: như ví dụ 7, gộp nhiều bill như ví dụ 4','c7'],['Đầu đi như ví dụ 6, đầu đến như ví dụ 5 (assumption: mỗi đầu 1 bill)','c6']],
+];
+document.getElementById('mx').innerHTML=mx.map(r=>`<tr><td><b>${esc(r[0])}</b></td>${r.slice(1).map(c=>`<td><a href="#${c[1]}">${esc(c[0])}</a></td>`).join('')}</tr>`).join('');
+
+/* ---------- 8 full examples ---------- */
+const C=[
+ {t:'Nhập FCL',en:'Import FCL',bill:'BL2612/000201 · 2 × 40HC · hãng tàu ONE · thầu dự kiến: Thầu A',
+  st:[['10','PICKUP','Cảng Cát Lái — lấy cont hàng'],['20','DELIVERY','Kho khách KCN Tân Tạo — rút hàng'],['30','EMPTY_RETURN','Depot Phước Long — trả rỗng']],
+  sp:'Xác nhận ⇒ hệ thống tự tạo FU-1 (cont 1), FU-2 (cont 2), mỗi phần tách 1 chặng qua 3 điểm. Khách giữ cont 2 rút hàng qua đêm ⇒ điều vận splitLeg FU-2 tại kho.',
+  lg:[['FU-1','Cát Lái → Tân Tạo → Phước Long','TR-01 · Thầu A'],['FU-2 · chặng 1','Cát Lái → Tân Tạo','TR-02 · Thầu A'],['FU-2 · chặng 2','Tân Tạo → Phước Long','TR-05 · xe nhà · hôm sau']],
+  ev:[['Cát Lái','PICK','TR-01, TR-02 lấy cont ⇒ điểm lấy xong','IN_TRANSIT'],['Tân Tạo','POD','TR-01: cont 1 đã giao'],['Tân Tạo','POD','TR-02: cont 2 đã giao ⇒ cả 2 cont đã giao, còn 1 cont chờ trả rỗng','DELIVERED'],['Phước Long','GTIN rỗng','TR-01 xong ⇒ COMPLETED, tự khoá'],['Phước Long','GTIN rỗng','TR-05 hôm sau ⇒ hết chờ trả rỗng ⇒ kế toán đóng bill','COMPLETED']],
+  no:'Kiểm hoá tại cảng: thêm điểm CUSTOMS (seq 15), xong bằng DEPA. Street turn: nếu cont 2 được dùng lại cho lô xuất thì chặng 2 bị huỷ, không cần TR-05.'},
+ {t:'Xuất FCL',en:'Export FCL',bill:'BL2612/000202 · 1 × 20DC · có booking · cut-off cảng 15/12 17:00 · xe nhà',
+  st:[['10','EMPTY_PICKUP','Depot Transimex — lấy rỗng theo booking'],['20','PICKUP','Kho chủ hàng Bình Dương — đóng hàng, bấm chì'],['30','DELIVERY','Cảng Cát Lái — hạ cont hàng trước cut-off']],
+  sp:'Xác nhận ⇒ tự tạo FU-1 (1 cont), 1 chặng qua 3 điểm.',
+  lg:[['FU-1','Transimex → Bình Dương → Cát Lái','TR-03 · xe nhà 50H-111.22']],
+  ev:[['Transimex','GTOT rỗng','điểm lấy rỗng xong','IN_TRANSIT'],['Bình Dương','STUF','đóng hàng (chỉ ghi giờ)'],['Bình Dương','LOAD','điểm lấy hàng xong · ghi số chì'],['Cát Lái','UNLOAD','điểm giao xong ⇒ chặng DONE ⇒ TR-03 tự khoá','DELIVERED']],
+  no:'Không có trả rỗng vì cont đầy lên tàu. Đóng hàng hôm trước, hạ cảng hôm sau: splitLeg tại bãi xe ⇒ 2 chuyến. Ở cổng cảng tài xế thường ghi GTIN hàng; rev 2.1 đề xuất cho GTIN hàng làm xong điểm giao.'},
+ {t:'Nhập LCL',en:'Import LCL',bill:'BL2612/000203 · 3,2 CBM · 2 điểm giao cùng khách · thầu dự kiến: Thầu C',
+  st:[['10','PICKUP','Kho CFS Cát Lái — hàng đã rút khỏi cont, đã thông quan'],['20','DELIVERY','Khách — Quận 7'],['30','DELIVERY','Khách — Thủ Đức']],
+  sp:'Xác nhận ⇒ tự tạo 1 phần tách 3,2 CBM; vừa xe 2,5T nên không có đề xuất tách ⇒ 1 chặng CFS → Quận 7 → Thủ Đức. Không có container.',
+  lg:[['FU-1','CFS → Quận 7 → Thủ Đức','TR-04 · Thầu C · xe 2,5T']],
+  ev:[['CFS','PICK','điểm lấy xong','IN_TRANSIT'],['Quận 7','POD','điểm 20 xong, bill vẫn đang chạy'],['Thủ Đức','POD','điểm 30 xong ⇒ TR-04 tự khoá','DELIVERED']],
+  no:'Khách cần 2 xe giao cùng lúc thì điều vận tách tay theo điểm giao ⇒ 2 phần tách, 2 chuyến. Ghép thêm bill LCL khác cùng tuyến vào TR-04 được (Q3).'},
+ {t:'Xuất LCL',en:'Export LCL',bill:'BL2612/000204 (khách P, 1,5 CBM) + BL2612/000205 (khách Q, 2 CBM) · cùng cut-off kho CFS',
+  st:[['10','PICKUP','Bill 204: kho khách P — Tân Bình'],['20','DELIVERY','Bill 204: kho CFS Phước Long'],['10','PICKUP','Bill 205: kho khách Q — Gò Vấp'],['20','DELIVERY','Bill 205: kho CFS Phước Long']],
+  sp:'Xác nhận ⇒ mỗi bill tự có 1 phần tách ⇒ 2 chặng của 2 bill, điều vận gán cùng 1 xe.',
+  lg:[['204 · FU-1','Tân Bình → CFS','TR-06 · xe nhà'],['205 · FU-1','Gò Vấp → CFS','TR-06 (gộp)']],
+  ev:[['Tân Bình','PICK','bill 204 bắt đầu chạy','IN_TRANSIT'],['Gò Vấp','PICK','bill 205 bắt đầu chạy','IN_TRANSIT'],['CFS','UNLOAD','1 điểm dừng chuyến ⇒ cả 2 điểm giao xong ⇒ 2 bill','DELIVERED']],
+  no:'Điểm dừng TR-06: Tân Bình → Gò Vấp → CFS (gộp). Đổi thứ tự điểm được khi chuyến chưa có event. Chia chi phí chuyến cho 2 bill (theo số file / CBM) thuộc change tms-charge.'},
+ {t:'Nhập Air',en:'Import Air',bill:'BL2612/000206 · HAWB · 18 kiện, 420 kg · thầu dự kiến: Thầu D',
+  st:[['10','PICKUP','Kho hàng không TCS (Tân Sơn Nhất) — sau thông quan'],['20','DELIVERY','Kho khách Quận 12']],
+  sp:'Xác nhận ⇒ tự tạo FU-1 chứa toàn bộ hàng, 1 chặng.',
+  lg:[['FU-1','TCS → Quận 12','TR-07 · Thầu D · xe 1,25T nhập tay']],
+  ev:[['TCS','PICK','điểm lấy xong','IN_TRANSIT'],['Quận 12','POD','kèm ảnh biên bản ⇒ TR-07 tự khoá','DELIVERED']],
+  no:'Xe thầu D chưa có trong danh mục ⇒ gõ biển số, tài xế; bấm "lưu vào danh mục" nếu dùng lại (Q4). Kiểm hoá ở chi cục khác: thêm điểm CUSTOMS.'},
+ {t:'Xuất Air',en:'Export Air',bill:'BL2612/000207 · 12.000 kg · cut-off kho SCSC 14:00 · thầu dự kiến: Thầu D',
+  st:[['10','PICKUP','Nhà máy Biên Hoà'],['20','DELIVERY','Kho hàng không SCSC (Tân Sơn Nhất) — trước cut-off']],
+  sp:'Xác nhận ⇒ 1 phần tách 12.000 kg + ⚠ vượt xe 8T ⇒ đề xuất 2 xe × 6.000 kg ⇒ điều vận bấm Áp dụng ⇒ FU-1, FU-2.',
+  lg:[['FU-1','Biên Hoà → SCSC','TR-08 · Thầu D'],['FU-2','Biên Hoà → SCSC','TR-09 · Thầu E · lệch thầu']],
+  ev:[['Biên Hoà','LOAD','TR-08, TR-09 lấy hàng','IN_TRANSIT'],['SCSC','UNLOAD','TR-08: FU-1 đã giao, bill vẫn đang chạy'],['SCSC','UNLOAD','TR-09: FU-2 đã giao','DELIVERED']],
+  no:'Thầu D chỉ còn 1 xe nên xe thứ 2 thuê thầu E ⇒ bill bật cờ lệch thầu. Tổng 2 phần tách vượt bill thì chỉ cảnh báo.'},
+ {t:'Nội địa xe tải, nhiều điểm giao (FTL / LTL)',en:'Domestic truck, multi-drop',bill:'BL2612/000208 · 8 pallet · xe nhà 5T · có 1 điểm giao thất bại',
+  st:[['10','PICKUP','Kho DC Bình Dương'],['20','DELIVERY','Cửa hàng Quận 1'],['30','DELIVERY','Cửa hàng Quận 3'],['40','DELIVERY','Cửa hàng Quận 10']],
+  sp:'Xác nhận ⇒ tự tạo 1 phần tách (8 pallet vừa xe 5T), 1 chặng đi hết 4 điểm (1 xe giao lần lượt).',
+  lg:[['FU-1','DC → Quận 1 → Quận 3 → Quận 10','TR-10 · xe nhà'],['FU-1 · giao lại','Quận 3','TR-12 · hôm sau']],
+  ev:[['DC','LOAD','điểm lấy xong','IN_TRANSIT'],['Quận 1','POD','điểm 20 xong'],['Quận 3','FAIL','"cửa hàng đóng cửa" ⇒ chặng FAILED','PLANNING'],['Quận 10','POD','điểm 40 xong'],['—','redeliver','chặng mới [Quận 3] ⇒ gán TR-12','PLANNED'],['Quận 3','POD','giao lại xong','DELIVERED']],
+  no:'Rev 2.1 cần thêm 2 điểm: setLegStops để thêm điểm lấy lại DC vào chặng giao lại (hàng đã chở về kho), và khi tính trạng thái (đã giao, roll-up bill) thì bỏ qua chặng FAILED đã có chặng giao lại; nếu không, bill kẹt ở PLANNING.'},
+ {t:'Nội địa FCL',en:'Domestic FCL',bill:'BL2612/000209 · 1 × 40HC · Long An → Đồng Nai · thầu dự kiến: Thầu A',
+  st:[['10','EMPTY_PICKUP','Depot Cát Lái — lấy rỗng'],['20','PICKUP','Nhà máy Long An — đóng hàng'],['30','DELIVERY','Kho khách Đồng Nai — rút hàng'],['40','EMPTY_RETURN','Depot Cát Lái — trả rỗng']],
+  sp:'Xác nhận ⇒ tự tạo FU-1 (1 cont), 1 chặng qua 4 điểm, 1 xe chạy cả vòng.',
+  lg:[['FU-1','Depot → Long An → Đồng Nai → Depot','TR-11 · Thầu A']],
+  ev:[['Depot','GTOT rỗng','điểm lấy rỗng xong','IN_TRANSIT'],['Long An','LOAD','điểm lấy hàng xong'],['Đồng Nai','POD','cont đã giao','DELIVERED'],['Depot','GTIN rỗng','chặng DONE ⇒ TR-11 tự khoá']],
+  no:'Cont đi tàu / sà lan Bắc – Nam: mỗi đầu đường bộ là 1 bill riêng (assumption), làm như Xuất FCL ở đầu đi và Nhập FCL ở đầu đến.'},
+ {t:'Nhập LCL vượt tải — đề xuất tách',en:'Import LCL over capacity — suggested split',bill:'BL2612/000210 · 27 CBM · 6.300 kg · 3 dòng hàng · xe dự kiến 5T',
+  st:[['10','PICKUP','Kho CFS Cát Lái'],['20','DELIVERY','Kho khách Bình Tân']],
+  sp:'Xác nhận ⇒ 1 phần tách 27 CBM + ⚠ vượt xe 5T (22,5 CBM hiệu dụng). Đề xuất: xe 1 (5T) dòng C + B = 21 CBM / 4.800 kg; xe 2 (2,5T) dòng A = 6 CBM / 1.500 kg. Điều vận bấm Áp dụng.',
+  lg:[['FU-1 (1/2)','CFS → Bình Tân','TR-13 · xe 5T'],['FU-2 (2/2)','CFS → Bình Tân','TR-14 · xe 2,5T']],
+  ev:[['CFS','PICK','TR-13 lấy dòng C + B','IN_TRANSIT'],['CFS','PICK','TR-14 lấy dòng A'],['Bình Tân','POD','TR-13: FU-1 đã giao'],['Bình Tân','POD','TR-14: FU-2 đã giao','DELIVERED']],
+  no:'Bỏ qua đề xuất ⇒ khi gán 27 CBM vào xe 5T, thanh tải chuyến báo đỏ 120% (cảnh báo, không chặn). Sức chở xe là số minh hoạ, công ty tự cấu hình.'},
+];
+document.getElementById('cases').innerHTML=C.map((c,i)=>`<article class="case" id="c${i+1}">
+ <h3>${i+1}. ${esc(c.t)} <span class="en">/ ${esc(c.en)}</span></h3><p class="bill">${esc(c.bill)}</p>
+ <div class="cg">
+  <div><h4>Điểm dừng của bill / Bill stops</h4><ol>${c.st.map(s=>`<li><span class="ty ${s[1]}">${s[0]} · ${TY[s[1]]}</span>${esc(s[2])}</li>`).join('')}</ol></div>
+  <div><h4>Tách → chặng → chuyến / Split → legs → trips</h4><p class="bill" style="font-size:14px">${esc(c.sp)}</p>${c.lg.map(l=>`<div class="leg"><b>${esc(l[0])}</b> ${esc(l[1])}<br><span>⇒ ${esc(l[2])}</span></div>`).join('')}</div>
+  <div><h4>Event → kết quả / Events → result</h4><ol>${c.ev.map(e=>`<li><b>${esc(e[0])}</b> · <code>${esc(e[1])}</code> — ${esc(e[2])}${e[3]?`<span class="chip">${e[3]}</span>`:''}</li>`).join('')}</ol></div>
+ </div><p class="note">${esc(c.no)}</p></article>`).join('');
+/* ---------- input scenarios ---------- */
+const sc=[
+ ['1','CS / Sales','Bill đơn giản: 1 điểm lấy, 1 điểm giao, ± lấy / trả rỗng (đa số bill)','List bill: thêm dòng, gõ như Excel, fill-down khách / hãng tàu / địa chỉ, Lưu nhiều dòng một lần','Bill DRAFT; chọn nhiều dòng ⇒ Xác nhận ⇒ tự tạo phần tách'],
+ ['1b','CS / người tạo bill','Bill 1 xe cần điều luôn','List bill: gõ biển số / tài xế ở cột Điều xe nhanh ⇒ quickDispatch','Bill PLANNED, chuyến 1-1 tạo ngầm'],
+ ['2','CS / Sales','FCL nhiều cont: gõ "2 × 40HC", dán danh sách số cont','List bill: ô Loại × SL và ô Số cont (dán "MSKU…, TGHU…", tự tách dòng + kiểm số kiểm tra); số chì / kg từng cont ⇒ popup Container','1 dòng tms_bill_container / cont'],
+ ['3','CS / Sales','Bill phức tạp: nhiều điểm giao, kiểm hoá, cont giao khác nơi, dòng hàng LCL / Air','Ô "3 điểm ▸" / "2 cont ▸" / "Dòng hàng ▸" mở popup bill (breadcrumb)','Điểm dừng / container / dòng hàng đầy đủ'],
+ ['4','CS / Sales','Khách lặp lại tuyến cũ','Nút dòng Clone (như legacy): chép header + điểm dừng, bỏ số cont, chì, ngày','Bill DRAFT mới'],
+ ['5','CS','Khách gửi file booking Excel','Import ⇒ lưới xem trước, lỗi từng dòng ⇒ tạo DRAFT','Nhiều bill DRAFT','p'],
+ ['6','Hệ thống','BFS One / EDI / API của khách','Đồng bộ, source = API, external_ref','Bill DRAFT / CONFIRMED','p'],
+ ['7','Điều vận','Lập kế hoạch xe','Grid chặng chờ điều xe nhóm theo bill (luôn hiện tổng bill): chọn nhiều chặng ⇒ ô Chuyến chọn chuyến có sẵn hoặc "+ Chuyến mới"','Chặng PLANNED, điểm dừng chuyến tự sinh'],
+ ['7b','Điều vận','Đơn gọi điện / gấp, chưa có bill','Màn chặng chờ điều xe: dòng "+ Bill nhanh" (khách, lấy → giao, ngày, loại xe, hàng) ⇒ Lưu ⇒ gán chuyến ngay trên dòng','Bill CONFIRMED + chặng; cờ Thiếu thông tin cho CS'],
+ ['8','Điều vận','Lô vượt sức chở xe','Dòng có ⚠ ⇒ popup Đề xuất tách: xem số xe, chia hàng, loại xe ⇒ Áp dụng / sửa / bỏ qua','Phần tách mới (SPLIT)'],
+ ['9','Điều vận','Điền xe, tài xế, thầu','List chuyến: chọn xe / tài xế trong danh mục hoặc gõ biển số, tên, SĐT xe thầu; thầu tự theo chủ xe','Chuyến đủ thông tin ⇒ Gửi điều xe'],
+ ['10','Thầu / điều vận','Nhận hoặc từ chối chuyến','Nút trên dòng chuyến; từ chối ⇒ popup nhập lý do','DISPATCHED hoặc quay lại PLANNED'],
+ ['11','Tài xế / điều vận','Ghi thực hiện','Popup chuyến: mỗi điểm có nút nhanh Đã lấy · POD · Trả rỗng · Thất bại (giờ = bây giờ, sửa được); FAIL bắt nhập lý do','Event ⇒ điểm xong ⇒ roll-up'],
+ ['12','Thầu','Thầu tự cập nhật xe / event','Webhook / portal thầu (như legacy TMSTripWebhookPlugin)','Chuyến cập nhật, source = API','p'],
+ ['13','Mọi người','Sửa sau khi đã điều xe','Ô bị khoá hiện lý do (điểm / cont đang dùng, chuyến đã khoá); đổi số lượng ⇒ cảnh báo, đề xuất tách tính lại phần chưa điều','Không lệch dữ liệu đã chạy'],
+ ['14','IT','Chuyển dữ liệu legacy','Script tms-legacy-import, chạy thử + báo cáo lỗi','Bill / chuyến có ref_legacy_id','p'],
+];
+document.getElementById('sc').innerHTML=sc.map(r=>`<tr${r[5]?' class="p21"':''}>${r.slice(0,5).map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('');
+
+/* ---------- inline vs popup screens ---------- */
+const SCR=[
+ {t:'1. List bill — 1 dòng = 1 bill',en:'Bill list — one row per bill',
+  cols:[['File no','ed',75],['Khách','ed',70],['Nhập · FCL','ed',80],['ETA','ed',55],['Điểm lấy','ed',90],['Điểm giao','ed',90],['Trả rỗng','ed',85],['Thầu dự kiến','ed',75],['Loại xe','ed',50],['Kiện · kg · CBM','ed',95],['Cont','ed',70],['Số cont','ed',95],['Điểm dừng','pp',75],['Trạng thái','cp',85],['Điều xe','cp',55],['Biển số','ed',85],['Tài xế','ed',70],['Cảnh báo','pp',95]],
+  rows:[['FN-2612-01','Khách X','Nhập · FCL','16/12','Cảng Cát Lái','KCN Tân Tạo','Depot Phước Long','Thầu A','—','— · 52.000 · —','2 × 40HC','MSKU1234565, TGHU…','3 điểm ▸','PLANNED','1/2','2 xe ▸','—','—'],
+        ['FN-2612-02','Khách Y','Nhập · LCL','17/12','CFS Cát Lái','Kho Bình Tân','—','Thầu C','5T','40 · 6.300 · 27','—','—','2 điểm ▸','CONFIRMED','0/1','(gõ biển số)','','⚠ vượt tải ▸']],
+  inl:'File no, booking / BL / HAWB, PIC, salesman · khách, bill-to, hãng tàu / bay, thầu dự kiến (chọn danh mục, fill-down) · Nhập / Xuất / Nội địa, FCL / LCL / Air · ETA / ETD / cut-off, ngày lấy / giao yêu cầu · 4 điểm chính: lấy hàng, giao hàng, lấy rỗng, trả rỗng (mỗi loại 1 điểm) · tổng kiện / kg / CBM / kg tính cước · loại xe dự kiến · loại × số lượng cont · số cont (dán danh sách) · ghi chú · ĐIỀU XE NHANH (cho người chuyên tạo bill): thầu thật · biển số · tài xế · SĐT · ngày chạy — gõ ⇒ quickDispatch: tự xác nhận nếu DRAFT, tạo / sửa chuyến 1-1, gán chặng',
+  pop:'Điểm dừng (nhiều điểm giao, kiểm hoá, khung giờ, liên hệ, sắp thứ tự) · Container (chì, kg, street turn, điểm giao / trả riêng) · Dòng hàng LCL / Air (mô tả, kích thước, cho phép cắt dòng) · Phần tách (xem / áp dụng đề xuất, tách tay, gộp) · Lịch sử',
+  cmp:'Trạng thái · đã điều xe x/n · chưa phân bổ · lệch thầu · chờ trả rỗng · ⚠ vượt tải (bấm ⇒ popup đề xuất)',
+  lock:'Bill có chặng đã gán chuyến ⇒ khoá điểm dừng và cont đang dùng; CANCELLED / COMPLETED ⇒ khoá cả dòng. Có nhiều hơn 1 điểm cùng loại ⇒ ô điểm chính chỉ đọc, sửa trong popup. Ô xe chỉ sửa khi bill có 1 chặng chưa gán hoặc nằm trên chuyến riêng của bill; nhiều chặng ⇒ "2 xe ▸", chuyến gộp nhiều bill ⇒ "TR-07 ▸" (sửa ở chuyến); không có quyền điều xe ⇒ chỉ đọc.'},
+ {t:'2. Chặng chờ điều xe — nhóm theo bill, 1 dòng con = 1 chặng, có dòng + Bill nhanh',en:'Unassigned legs — grouped by bill, one child row per leg',
+  cols:[['Bill · tổng hàng','cp',210],['Phần','cp',40],['Tuyến','cp',150],['Khung giờ','cp',95],['Kiện · kg · CBM','ed',95],['Loại xe','ed',50],['Thầu dự kiến','ed',80],['Ghi chú tài xế','ed',120],['Chuyến','ed',110],['Thao tác','pp',125]],
+  rows:[['＋ Bill nhanh: Khách Z','—','Quận 7 → Thủ Đức','18/12 sáng','10 · 800 · 4','2,5T','Đội nhà','','+ Chuyến mới','Lưu ⇒ bill + chặng'],
+        ['▾ BL…203 · 40 · 6.300 kg · 27 CBM','','','','','','','','','⚠ Đề xuất tách ▸'],
+        ['','1/1','CFS Cát Lái → Bình Tân','17/12 08–12h','40 · 6.300 · 27','5T','Thầu C','Gọi kho trước 30p','+ Chuyến mới','Tách chặng ▸']],
+  inl:'Chuyến (chọn chuyến trong ngày hoặc "+ Chuyến mới"; chọn nhiều dòng rồi gán 1 lần) · số lượng của phần tách (khi chưa gán) · loại xe yêu cầu · thầu dự kiến (override) · ghi chú tài xế · điều vận · DÒNG + BILL NHANH (cho điều vận, đơn gọi điện / gấp): khách, điểm lấy, điểm giao, ngày, loại xe / cont, kiện · kg · CBM ⇒ Lưu tạo bill CONFIRMED + phần tách + chặng ngay trong grid, gán chuyến luôn trên dòng; bill-to, giá, PIC sales để CS bổ sung (cờ Thiếu thông tin)',
+  pop:'Đề xuất tách / tách tay / gộp · tách chặng, sửa điểm của chặng · huỷ chặng (lý do) · giao lại',
+  cmp:'Tổng bill trên dòng nhóm · phần x/n · tuyến · khung giờ · chưa phân bổ · ⚠ vượt tải',
+  lock:'Chặng đã gán chuyến rời khỏi list này; muốn đổi thì bỏ gán ở chuyến.'},
+ {t:'3. List chuyến — 1 dòng = 1 chuyến',en:'Trip list — one row per trip',
+  cols:[['Mã chuyến','cp',70],['Ngày','ed',55],['Xe / biển số','ed',90],['Tài xế','ed',80],['SĐT','ed',95],['Thầu trả tiền','ed',85],['Loại xe','ed',50],['Tuyến','cp',130],['Tải','cp',125],['Trạng thái','cp',90],['Chi tiết','pp',80]],
+  rows:[['TR-13','17/12','51D-678.90','Lái xe 2','0909 555 012','Thầu C','5T','CFS → Bình Tân','21 / 22,5 CBM 93%','DISPATCHED','2 chặng ▸']],
+  inl:'Ngày · xe (danh mục hoặc gõ biển số) · tài xế (danh mục hoặc gõ tên) + SĐT, CCCD · thầu trả tiền (mặc định = chủ xe; xe gõ tay ⇒ bắt buộc chọn) · loại xe · rơ-moóc · giờ dự kiến · nút Gửi điều xe / Nhận',
+  pop:'Chặng trên chuyến (gán / bỏ) · điểm dừng (sắp lại trước khi chạy) · ghi event: nút nhanh theo điểm, POD kèm ảnh · từ chối / FAIL (lý do) · mở khoá (quyền) · lưu xe nhập tay vào danh mục',
+  cmp:'Tuyến · thanh tải so với sức chở · số bill / chặng · trạng thái · điều xe gửi / nhận · khoá',
+  lock:'Chuyến đã có event ⇒ khoá chặng và thứ tự điểm; chuyến khoá ⇒ khoá cả dòng.'},
+];
+document.getElementById('screens').innerHTML=SCR.map(s=>`<div class="screen"><h3>${esc(s.t)}</h3><p class="en">EN: ${esc(s.en)}</p>
+ <div class="scroll"><div class="mock" style="grid-template-columns:${s.cols.map(c=>c[2]+'px').join(' ')}">
+  ${s.cols.map(c=>`<div class="h">${esc(c[0])}</div>`).join('')}
+  ${s.rows.map(r=>r.map((v,i)=>`<div class="${s.cols[i][1]}">${esc(v)}</div>`).join('')).join('')}
+ </div></div>
+ <table class="stack"><thead><tr><th>Loại / Kind</th><th>Trường / Fields</th></tr></thead><tbody>
+  <tr><td>Sửa trên list / inline</td><td>${esc(s.inl)}</td></tr>
+  <tr><td>Popup</td><td>${esc(s.pop)}</td></tr>
+  <tr><td>Tính ra, chỉ đọc / computed</td><td>${esc(s.cmp)}</td></tr>
+  <tr><td>Khoá / locks</td><td>${esc(s.lock)}</td></tr>
+ </tbody></table></div>`).join('');
+
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Partner master ER diagram</title>
+<meta name="claude:search" content="An entity-relationship diagram of a partner master data model for a transport management system: one partner header table with four role tables (customer, subcontractor, carrier, agent), contacts with portal logins, locations, owners, bill-to links and fleets. Readers trace the labelled lines between table boxes, then read a table of relationships and open decisions. Styled like a printed database review sheet, bilingual Vietnamese and English.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: engineering design note — calm, exact, nothing decorative
+   IDEA: a printed ER sheet pulled from a database review binder
+   PICTURE: full-width diagram, partner header in the middle, roles above, children around it, fleet below
+   COLOUR and TYPE: white and ink, red marks what rev 2 adds, slate dashed marks tables that already exist; Source Serif 4 + Inter
+   LAYOUT: title + verdict, legend, diagram band, then ruled tables */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#10191e);--ink:light-dark(#121212,#e6ecef);--mute:light-dark(#56636c,#9babb5);--red:light-dark(#e3120b,#ff6a5f);--slate:light-dark(#2e6f8e,#7fb6d1);--panel:light-dark(#e3ecf0,#1a2a33);--rule:light-dark(#c9d3d9,#2c3c46);--box:light-dark(#fff,#13212a);--fig:light-dark(#f7fafb,#0d161b);--amber:light-dark(#9a6400,#f0b54a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.tab{display:inline-block;background:var(--red);color:#fff;font:600 13px Inter,sans-serif;padding:4px 10px;margin-bottom:14px}
+h1{font:600 clamp(30px,4vw,44px)/1.05 "Source Serif 4",Georgia,serif;margin:0 0 14px;text-wrap:balance}
+h2{font:600 26px/1.15 "Source Serif 4",Georgia,serif;margin:0 0 6px}
+.lead{font-size:17px;max-width:72ch;margin:0 0 6px}
+.en{color:var(--mute);font-size:14px}
+p.en{max-width:74ch;margin:0 0 4px}
+.legend{display:flex;flex-wrap:wrap;gap:10px 26px;margin-top:20px;font-size:14px}
+.legend span{display:inline-flex;align-items:center;gap:8px}
+.sw{width:22px;height:14px;border:1.5px solid var(--ink);background:var(--box)}
+.sw.new{border-color:var(--red)}.sw.old{border:1.5px dashed var(--slate)}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--amber)}
+.figband{background:var(--fig);border-block:1px solid var(--rule)}
+.scroll{overflow-x:auto}
+figure{margin:0}
+#er{display:block;width:100%;min-width:900px;height:auto}
+figcaption{margin-top:14px;font-size:14px;color:var(--mute);max-width:90ch}
+#er text{font-family:Inter,system-ui,sans-serif;fill:currentColor}
+.bx{fill:var(--box);stroke:currentColor;stroke-width:1.3}
+.bx.new{stroke:var(--red);stroke-width:2}
+.bx.old{stroke:var(--slate);stroke-dasharray:5 4}
+.hd{fill:var(--panel)}
+.tn{font-weight:600;font-size:13px}
+.col{font-size:12px}
+.col.new{fill:var(--red)!important;font-weight:600}
+.col.pend{fill:var(--amber)!important;font-style:italic}
+.tag{font-size:10.5px;fill:var(--mute)!important}
+.ln{fill:none;stroke:currentColor;stroke-width:1.4}
+.ln.new{stroke:var(--red);stroke-width:1.8}
+.ln.old{stroke:var(--slate);stroke-dasharray:5 4}
+.lb{font-size:11.5px;fill:var(--mute)!important}
+.lb.new{fill:var(--red)!important}
+table{border-collapse:collapse;width:100%;margin-top:14px;font-size:15px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:600;border-bottom:2px solid var(--ink)}
+code{font-size:13.5px;overflow-wrap:anywhere}
+td.c{white-space:nowrap}
+section+section{border-top:1px solid var(--rule)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal}.stack td:empty{display:none}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
+<body>
+<section class="band"><div class="wrap">
+  <span class="tab">Design rev 2 · 2026-12-10</span>
+  <h1>Mọi bảng đối tác đều xoay quanh một khoá <code>core_partner.id</code></h1>
+  <p class="lead">Bốn vai trò gắn 1-1 vào header; liên hệ, địa chỉ, người phụ trách và bill-to là bảng con 1-n; đăng nhập portal đi qua contact; đội xe thầu phụ nối sang bảng xe đã có.</p>
+  <p class="en">EN: everything hangs off one partner id — four 1-1 role tables, 1-n children, portal login via contacts, subcontractor fleets linked to the existing vehicle table.</p>
+  <div class="legend">
+    <span><i class="sw"></i>bảng của change này / table in this change</span>
+    <span><i class="sw new"></i>mới hoặc đổi ở rev 2 / new or changed in rev 2</span>
+    <span><i class="sw old"></i>bảng đã có, ngoài change / existing table</span>
+    <span><i class="dot"></i>cột chờ dev chốt / column awaiting decision</span>
+  </div>
+</div></section>
+
+<section class="band figband"><div class="wrap">
+  <figure>
+    <div class="scroll"><svg id="er" viewBox="0 0 1220 980" role="img" aria-label="ER diagram: core_partner in the centre; customer, subcontractor, carrier and agent role tables above it, joined 1-1 by partner_id; contact, location, owner and bill_to as 1-n children; contact links to core_account for portal login; tms_fleet links to a subcontractor partner and to tms_fleet_vehicle."></svg></div>
+    <figcaption>Đường đỏ là liên kết mới ở rev 2. Bill-to có hai FK cùng trỏ về <code>core_partner</code>: khách đặt hàng và pháp nhân nhận hoá đơn. <code>core_partner</code> và <code>core_external_system</code> thuộc 1 node công ty và dùng chung xuống mọi công ty con; mã / MST không trùng trong cùng nhánh. EN: red lines are new in rev 2; bill-to carries two foreign keys into the partner table; partners and external systems are shared down the company tree.</figcaption>
+  </figure>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>Liên kết / Relationships</h2>
+  <p class="en">Mỗi dòng là một đường trên sơ đồ. EN: one row per line in the diagram.</p>
+  <table class="stack"><thead><tr><th>Từ / From</th><th>Đến / To</th><th>Kiểu</th><th>Ràng buộc / Rule</th></tr></thead><tbody id="rel"></tbody></table>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>Chờ dev chốt / Awaiting decision</h2>
+  <table class="stack"><thead><tr><th>#</th><th>Nội dung</th><th>Ảnh hưởng sơ đồ / Effect on diagram</th></tr></thead><tbody id="pend"></tbody></table>
+</div></section>
+
+<script>
+{
+const W=250,RH=18,HH=28,PAD=6;
+// col prefix: "!" new in rev 2, "?" pending decision. tag after "|"
+const T={
+ customer:{x:20,y:20,k:'',n:'core_partner_customer',c:['id|PK','partner_id|FK UQ','customer_group','salesman_account_id','payment_term_days','credit_limit, currency','status','!portal_enabled']},
+ vendor:{x:330,y:20,k:'new',n:'core_partner_subcontractor',c:['id|PK','partner_id|FK UQ','onboarding_status','level','contract_no, contract_expiry','payment_term_days','!portal_enabled']},
+ carrier:{x:640,y:20,k:'',n:'core_partner_carrier',c:['id|PK','partner_id|FK UQ','!carrier_type: SHIP · AIR · RAIL','scac_code|UQ','!iata_designator','!awb_prefix|UQ']},
+ agent:{x:950,y:20,k:'new',n:'core_partner_agent',c:['id|PK','partner_id|FK UQ','?agreement_no','?agreement_valid_from/to','?settlement_currency','?profit_share_percent','?network, iata_code']},
+ partner:{x:485,y:280,k:'',n:'core_partner',c:['id|PK','company_id','code|UQ','name, short_name','legal_type','tax_code|UQ','parent_partner_id|FK','phone, email, website','is_customer · !is_subcontractor','is_carrier · !is_agent','address, province_id','ref_legacy_id']},
+ contact:{x:20,y:280,k:'',n:'core_partner_contact',c:['id|PK','partner_id|FK','full_name','purpose','is_primary','!portal_access','!account_id|FK']},
+ account:{x:20,y:500,k:'old',n:'core_account',c:['id|PK','keycloak_sub','!user_type: PARTNER']},
+ location:{x:950,y:280,k:'',n:'core_partner_location',c:['id|PK','partner_id|FK','location_id|FK','usage','is_default','!branch_name','!short_address']},
+ corelocation:{x:950,y:470,k:'old',n:'core_location',c:['id|PK','code','name','type']},
+ owner:{x:950,y:610,k:'',n:'core_partner_owner',c:['id|PK','partner_id|FK','account_id','role','capability']},
+ billto:{x:485,y:610,k:'new',n:'core_partner_bill_to',c:['id|PK','!company_id (công ty tạo)|FK','customer_partner_id|FK','bill_to_partner_id|FK','is_default']},
+ fleet:{x:20,y:650,k:'',n:'tms_fleet',c:['id|PK','code|UQ','ownership','!subcontractor_partner_id|FK','fleet_type']},
+ vehicle:{x:20,y:830,k:'old',n:'tms_fleet_vehicle',c:['id|PK','license_plate','!fleet_id|FK','transporter_id|FK','vehicle_type']},
+ driver:{x:330,y:830,k:'old',n:'tms_fleet_transporter',c:['id|PK','full_name','phone_number']},
+ extref:{x:640,y:780,k:'new',n:'core_partner_ext_ref',c:['id|PK','partner_id|FK','external_system_id|FK','external_code|UQ','external_name']},
+ extsys:{x:950,y:780,k:'new',n:'core_external_system',c:['id|PK','company_id (node sở hữu)','code|UQ nhánh','name','owner_partner_id|FK']}
+};
+const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const h=t=>HH+t.c.length*RH+PAD;
+function box(t){
+  const H=h(t);let s=`<rect class="bx ${t.k}" x="${t.x}" y="${t.y}" width="${W}" height="${H}" rx="3"/>`+
+  `<rect class="hd" x="${t.x+1}" y="${t.y+1}" width="${W-2}" height="${HH-2}"/>`+
+  `<text class="tn" x="${t.x+10}" y="${t.y+19}">${esc(t.n)}</text>`;
+  t.c.forEach((c,i)=>{
+    const [name,tag]=c.split('|');const y=t.y+HH+14+i*RH;
+    // a cell may mix plain and "!" parts separated by " · "
+    const parts=name.split(' · ');let tx=`<text class="col" x="${t.x+10}" y="${y}">`;
+    parts.forEach((p,j)=>{const k=p[0]==='!'?'new':p[0]==='?'?'pend':'';const v=k?p.slice(1):p;
+      tx+=`${j?'<tspan> · </tspan>':''}<tspan class="col ${k}">${esc(v)}</tspan>`});
+    s+=tx+'</text>';
+    if(tag)s+=`<text class="tag" x="${t.x+W-10}" y="${y}" text-anchor="end">${esc(tag)}</text>`;
+  });
+  return s;
+}
+// edges: points, class, label, label position
+const E=[
+ {p:[[145,198],[145,240]]},{p:[[455,180],[455,240]],k:'new'},{p:[[765,162],[765,240]]},{p:[[1075,180],[1075,240]],k:'new'},
+ {p:[[145,240],[1075,240]]},{p:[[610,240],[610,280]],l:'1-1 · partner_id UNIQUE',lx:620,ly:265},
+ {p:[[485,330],[270,330]],l:'1-n',lx:378,ly:322},
+ {p:[[145,440],[145,500]],k:'new',l:'n-1 · account_id (portal login)',lx:155,ly:476},
+ {p:[[735,320],[950,320]],l:'1-n',lx:842,ly:312},
+ {p:[[1075,440],[1075,470]],k:'old',l:'n-1 location_id',lx:1085,ly:459},
+ {p:[[735,480],[900,480],[900,670],[950,670]],l:'1-n',lx:908,ly:575},
+ {p:[[735,410],[780,410],[780,446],[735,446]],l:'parent_partner_id',lx:788,ly:432,sub:'chi nhánh → mẹ'},
+ {p:[[560,530],[560,610]],k:'new',l:'customer_partner_id',lx:552,ly:575,a:'end'},
+ {p:[[660,530],[660,610]],k:'new',l:'bill_to_partner_id',lx:668,ly:575},
+ {p:[[485,505],[400,505],[400,712],[270,712]],k:'new',l:'n-1 subcontractor_partner_id',lx:282,ly:730,sub:'EXTERNAL · role SUBCONTRACTOR'},
+ {p:[[145,774],[145,830]],k:'new',l:'1-n fleet_id (thêm vào bảng nclam)',lx:155,ly:806},
+ {p:[[270,900],[330,900]],k:'old',l:'n-1',lx:282,ly:892},
+ {p:[[735,515],[790,515],[790,780]],k:'new',l:'1-n',lx:798,ly:760},
+ {p:[[890,840],[950,840]],k:'new',l:'n-1',lx:906,ly:832}
+];
+let s='';
+E.forEach(e=>{s+=`<polyline class="ln ${e.k||''}" points="${e.p.map(q=>q.join(',')).join(' ')}"/>`});
+Object.values(T).forEach(t=>{s+=box(t)});
+E.forEach(e=>{if(!e.l)return;
+  s+=`<text class="lb ${e.k==='new'?'new':''}" x="${e.lx}" y="${e.ly}" text-anchor="${e.a||'start'}">${esc(e.l)}</text>`;
+  if(e.sub)s+=`<text class="lb" x="${e.lx}" y="${e.ly+14}" text-anchor="${e.a||'start'}">${esc(e.sub)}</text>`});
+document.getElementById('er').innerHTML=s;
+
+const R=[
+ ['core_partner_customer / _subcontractor / _carrier / _agent','core_partner','1-1','<code>partner_id</code> UNIQUE, ON DELETE CASCADE; thêm/bỏ role đồng bộ cờ <code>is_*</code>. EN: role exists iff its row exists.'],
+ ['core_partner','core_partner','n-1','<code>parent_partner_id</code>: chi nhánh (MST <code>-001</code>) → công ty mẹ. EN: branch → parent.'],
+ ['core_partner_contact','core_partner','n-1','1 contact <code>is_primary</code> mỗi partner. EN: one primary contact.'],
+ ['core_partner_contact','core_account','n-1','Mới. Cấp login khi role CUSTOMER/SUBCONTRACTOR có <code>portal_enabled</code> và contact có <code>portal_access</code>; UNIQUE (partner_id, account_id). EN: new — portal login via contact.'],
+ ['core_partner_location','core_location','n-1','UNIQUE (partner_id, location_id, usage); <code>core_location</code> là bảng global đã có. Mới (D17): <code>branch_name</code>, <code>short_address</code> (luôn dùng trên HĐ). Đơn lấy địa chỉ HĐ từ điểm giao nhận của khách (khi khách tự trả), không có ⇒ header của bill-to partner. EN: branch name and short address stored per location.'],
+ ['core_partner_owner','core_partner','n-1','Nhân viên nội bộ phụ trách; UNIQUE (partner_id, account_id, role). EN: internal staff in charge.'],
+ ['core_partner_bill_to','core_partner ×2','n-1, n-1','Mới. <code>customer_partner_id</code> = khách đặt; <code>bill_to_partner_id</code> = pháp nhân nhận hoá đơn (phải có role CUSTOMER); <b>D18</b>: <code>company_id</code> = công ty tạo liên kết (<code>extends CompanyEntity</code>); công ty thấy liên kết của mình + công ty cha, chỉ sửa của mình; UQ (customer, bill_to, company); 1 <code>is_default</code> mỗi (khách, công ty), công ty gần nhất thắng. EN: new — two FKs into the partner table; links are per creating company (D18).'],
+ ['tms_fleet','core_partner','n-1','CHECK: EXTERNAL ⇒ <code>subcontractor_partner_id</code> NOT NULL; INTERNAL ⇒ NULL. Không bỏ role SUBCONTRACTOR khi còn fleet ACTIVE. EN: external fleets need a subcontractor.'],
+ ['tms_fleet_vehicle','tms_fleet','n-1','Mới: thêm cột <code>fleet_id</code> vào bảng của nclam (đổi tên từ <code>lgc_fleet_vehicle</code> ở develop; changeset <code>20261211090000-fleet-vehicle-fleet-id</code>) — cần phối hợp. EN: new column on an existing table.'],
+ ['tms_fleet_vehicle','tms_fleet_transporter','n-1','Đã có (tài xế). EN: existing driver link.'],
+ ['core_partner_ext_ref','core_partner','n-1','Mới (D16). Mã của partner ở phần mềm khác; UNIQUE (external_system_id, external_code) để tra ngược khi nhận dữ liệu, UNIQUE (partner_id, external_system_id). EN: new — partner codes in external systems.'],
+ ['core_partner_ext_ref','core_external_system','n-1','Mới (D16). Danh mục hệ thống ngoài (ERP khách, MISA…), kế thừa xuống công ty con; <code>code</code> không trùng trong cùng nhánh. EN: new — external system catalog shared down the tree.'],
+ ['core_external_system','core_partner','n-1','<code>owner_partner_id</code> (nullable): phần mềm của đối tác nào. Không vẽ trên sơ đồ cho gọn. EN: which partner owns the system (not drawn).']
+];
+document.getElementById('rel').innerHTML=R.map(r=>`<tr><td><code>${r[0]}</code></td><td><code>${r[1]}</code></td><td class="c">${r[2]}</td><td>${r[3]}</td></tr>`).join('');
+
+const P=[
+ ['P3','Cột của <code>core_partner_agent</code> (unverified)','Đổi danh sách cột vàng trong bảng agent.'],
+];
+document.getElementById('pend').innerHTML=P.map(r=>`<tr><td class="c">${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('');
+}
+</script>
+</body>
+</html>

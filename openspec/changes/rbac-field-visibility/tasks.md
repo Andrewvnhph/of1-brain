@@ -1,0 +1,3 @@
+- [x] 1.1 Backend: AccessSource fieldLevels, explain / my-access, departmentAccessDetail column levels, role search summary
+- [x] 1.2 Frontend: "Bảo mật cột" block on Quyền của tôi, user effective access, department access; Role list summary column
+- [x] 1.3 Tests, review, docs

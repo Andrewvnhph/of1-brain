@@ -15,6 +15,11 @@
 
 | # | TODO (tóm tắt) | Scope | Branch · PR | Thời gian | Duration | Outcome |
 |---|---|---|---|---|---|---|
+| 78 | **Research CVE image of1-tms + kế hoạch nâng lib** — Trivy 360 / 248 (jar 10C 63H); nguyên nhân jar ghim tay lệch BOM + base image ghim + Boot 3.5 hết OSS; P0 base → P1 nâng trong dòng → P1b BOM + Trivy gate → P2 Boot 4 | `overview` | — (research only) | 2026-12-13 | — | ✅ research done → `designs/of1-tms/research-image-cve-upgrade.md` |
+| 77 | **Popup "Có gì mới trên TMS" khi mở TMSBillListV2** — link claude.ai không iframe được → tự host trang + 12 GIF trong `webui/tms/static/`, `CopyStaticPlugin`; hiện 7 ngày từ 10/12, "Không nhắc lại" | `bill,+ui` | `ai/tms-bill-whats-new` · `37604100a6` (pushed, chưa MR) | 2026-12-10 | **<1 ngày** | 🟡 pushed → chờ dev test tay + MR |
+| 76 | **Research C: nháp localStorage + khôi phục khi load** — key grid + company + login + recId, data = diff `{fields, base, baseVersion}`; merge từng field SAME / APPLY / CONFLICT / LOCKED / NOT_IN_LIST, không tự lưu | `+ui` | — (research only) | 2026-12-10 | — | ✅ research done → `designs/of1-tms/research-vgrid-unload-save.md` §9 |
+| 75 | **A: "Leave site?" khi VGrid còn rec chưa lưu** — `VGridConfig.unsavedGuard` + registry `beforeunload`; TMSBillListV2 bật; đồng bộ tmsv2 (`633bcdb`) | `+ui` | `ai/vgrid-unsaved-guard` · `d14786f3e6` (pushed, chưa MR) | 2026-12-10 | **<1 ngày** | 🟡 pushed → chờ dev test tay + MR |
+| 74 | **Research: lưu VGrid khi đóng trình duyệt đột ngột** — hiện chưa có handler unload; `sendBeacon` không dùng được (auth Bearer header); đề xuất `beforeunload` prompt + nháp localStorage/khôi phục + flush `fetch keepalive` tuỳ chọn | `+ui` | — (research only) | 2026-12-10 | — | ✅ research done → `designs/of1-tms/research-vgrid-unload-save.md` |
 | 73 | **TMSBillListV2 gộp cột Verify vào "Thiếu Thông Tin"** (Check Thanh Toán / Check Thông Tin Xe: ✓/✗ ở cuối ô, hover = log) | `bill,+ui` | `ai/vgrid-active-cell-editor` · commit `356f0b5cb6` · chưa PR | 2026-12-09 → 2026-12-09 | 1 | pushed, chưa merge |
 | 72 | **VGrid chỉ mount editor ô đang chọn** (`editorMount: 'active'`, Excel-like) — TMSBillListV2 bật; ô sửa được / bị khóa phân biệt bằng CSS (viền khi hover dòng); 4 cột có nút riêng giữ editor (`alwaysMount`); 7 finding review đã sửa; đồng bộ tmsv2 (`692f925`, merge `f99ac91`); + `editor.isEditable` (ô không sửa được → `cell-locked`), `field.customTooltip` (label bỏ `alwaysMount`), dọn TMSBillListV2 −384 dòng + 2 bug có sẵn; bỏ `editor.renderDisplay` (hiển thị = `customRender`, editor = `editor.renderCustom`) | `bill,+ui` | `ai/vgrid-active-cell-editor` · `0adf57f69d` → `04ca48a883` (pushed, chưa MR) | 2026-12-09 | **<1 ngày** | 🟡 pushed → chờ dev test tay + MR |
 | 71 | **Rollback footer 1 hàng** (giữ 3 phần, nút chức năng ở giữa) + **chữ số thẻ request-trip nhỏ hơn** (`countFontSize` 1em, list cũ giữ 1.2em) | `bill` | `ai/vgrid-footer-filter-counts` · commit `cacfeba52b` + `e6ceced5a1` (pushed, chưa MR) | 2026-12-08 | **<1 ngày** | 🟡 pushed → chờ dev MR |
@@ -92,7 +97,8 @@
 
 | # | TODO | Scope | Status |
 |---|---|---|---|
-| — | (none) — tất cả TODO hiện tại đã closed. Thêm mới ở `mchien.md` section `## TODO (dev)`. |  |  |
+| — | **CVE image of1-tms — 10 TODO nâng / gỡ lib** (P0 base image · P1 of1-core / of1-platform / of1-tms · gỡ 25 CVE lib không dùng · flying-saucer OpenPDF · H2 console · P1b BOM + Trivy gate · P2 Boot 4) | `overview` | ⏸ chờ dev (`designs/of1-tms/research-image-cve-upgrade.md` §3, §5, §9) |
+| — | **VGrid lưu nháp + khôi phục (P5')** — popup TMSBillListV2, rec server mới + áp field đã sửa, ô vàng / đỏ; ~650–700 LOC, ~1–1,5 ngày | `bill,+ui` | ⏸ chờ dev xem lại (`designs/of1-tms/research-vgrid-unload-save.md` §9–§12) |
 
 ## Reference
 

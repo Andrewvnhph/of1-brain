@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RBAC tmsv2 class diagram</title>
+<meta name="claude:search" content="A UML-style class diagram of a multi-company permission model: a company tree, a department tree, roles attached to departments and to accounts, three-tier role templates, per-app access and a code-declared app catalog. Readers scan the boxes and labelled arrows, then tables explaining how access is computed, what changed and which questions remain. Looks like a printed architecture review sheet, bilingual Vietnamese and English.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: engineering design note — calm, exact, nothing decorative
+   IDEA: a printed UML class sheet pulled from an architecture review binder
+   PICTURE: full-width class diagram, five columns from organisation to permission catalog
+   COLOUR and TYPE: white and ink, red marks what this round changed, slate for structure; Source Serif 4 + Inter
+   LAYOUT: title + verdict, legend, diagram band, then ruled tables */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#10191e);--ink:light-dark(#121212,#e6ecef);--mute:light-dark(#56636c,#9babb5);--red:light-dark(#e3120b,#ff6a5f);--slate:light-dark(#2e6f8e,#7fb6d1);--panel:light-dark(#e3ecf0,#1a2a33);--rule:light-dark(#c9d3d9,#2c3c46);--box:light-dark(#fff,#13212a);--fig:light-dark(#f7fafb,#0d161b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.tab{display:inline-block;background:var(--red);color:#fff;font:600 13px Inter,sans-serif;padding:4px 10px;margin-bottom:14px}
+h1{font:600 clamp(30px,4vw,46px)/1.05 "Source Serif 4",Georgia,serif;margin:0 0 14px;text-wrap:balance}
+h2{font:600 26px/1.15 "Source Serif 4",Georgia,serif;margin:0 0 6px}
+.lead{font-size:17px;max-width:72ch;margin:0 0 6px}
+.en{color:var(--mute);font-size:14px}
+p.en{max-width:74ch;margin:0 0 4px}
+.legend{display:flex;flex-wrap:wrap;gap:10px 26px;margin-top:20px;font-size:14px}
+.legend span{display:inline-flex;align-items:center;gap:8px}
+.sw{width:26px;height:16px;border:1.5px solid var(--slate);background:var(--box);border-radius:3px}
+.sw.c{border:2px solid var(--red)}.sw.o{border:1.5px dashed var(--mute)}
+.figband{padding:8px max(2vw,10px) 24px;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);background:var(--fig)}
+.scroll{overflow-x:auto}
+figure{margin:0 auto;max-width:1520px}
+#dg{display:block;width:100%;min-width:1280px;height:auto;color:var(--ink)}
+figcaption{max-width:1240px;margin:10px auto 0;font-size:14px;color:var(--mute)}
+.fr{fill:var(--box);stroke:var(--slate);stroke-width:1.2}
+.chg .fr{stroke:var(--red);stroke-width:2.2}
+.opt .fr{stroke:var(--mute);stroke-dasharray:6 4}
+.hd{fill:var(--panel)}.opt .hd{fill:none}
+.sep{stroke:var(--rule)}
+.nm{font:600 13px Inter,sans-serif;fill:var(--ink)}
+.tb{font:11px Inter,sans-serif;fill:var(--mute)}
+.at{font:11.5px Inter,sans-serif;fill:var(--ink)}
+.nt{font:italic 11px Inter,sans-serif;fill:var(--red)}
+.ch{font:600 12px Inter,sans-serif;fill:var(--mute)}
+.ed{fill:none;stroke:currentColor;stroke-width:1.2;opacity:.75}
+.el{font:11px Inter,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--fig);stroke-width:4px;stroke-linejoin:round}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr));gap:40px}
+table{width:100%;border-collapse:collapse;margin-top:14px;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:9px 10px 9px 0;border-bottom:1px solid var(--rule)}
+th{font-weight:600;border-bottom:2px solid var(--ink)}
+td .en{display:block;font-size:13px;margin-top:2px}
+code{font:13px ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+.ok{color:var(--slate);font-weight:600}.no{color:var(--red);font-weight:600}.as{color:#b26b00;font-weight:600}
+.formula{margin-top:14px;padding:16px 18px;background:var(--panel);font-size:16px}
+.formula code{font-size:14px}
+.note{margin-top:22px;padding:14px 16px;background:var(--panel);font-size:15px;max-width:80ch}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:600}.stack td:empty{display:none}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
+<body>
+<header class="band"><div class="wrap">
+  <div class="tab">rbac · model v4.1 · bỏ Group</div>
+  <h1>Phòng ban giữ cả dữ liệu lẫn role, không còn Group</h1>
+  <p class="lead">Cây <b>phòng ban</b> (≤ 3 cấp) quyết định dữ liệu thuộc về đâu. Mỗi phòng có <b>danh sách role</b>, thành viên kế thừa trực tiếp. Account có thêm <b>role bổ sung riêng</b> và <b>override</b> có hạn. Role có 3 tầng: SYSTEM khoá → CUSTOM công ty dùng chung → CUSTOM riêng của phòng.</p>
+  <p class="en">EN: A department tree (≤ 3 levels) decides where data belongs; each department carries a role list its members inherit live; accounts may add personal roles and time-limited overrides. Roles come in three tiers: locked SYSTEM → shared company CUSTOM → department-only CUSTOM.</p>
+  <div class="legend">
+    <span><i class="sw"></i>giữ nguyên · unchanged</span>
+    <span><i class="sw c"></i>mới / đổi ở vòng này · new or changed</span>
+    <span>→ khoá ngoại trỏ tới bảng cha · FK points to parent</span>
+  </div>
+</div></header>
+
+<section class="figband">
+  <figure>
+    <div class="scroll"><svg id="dg" role="img" aria-label="Class diagram: company tree and department tree own data; departments link to roles and members inherit them; accounts may also hold personal roles and overrides; roles are three-tier templates granting per-app access from a code-declared catalog."></svg></div>
+    <figcaption>Account làm việc tại 1 chi nhánh, thuộc 1 phòng/tổ ở đó (<code>CoreCompanyUser</code>). Role đến từ 2 đường: phòng ban (<code>CoreDepartmentRole</code>) và gán riêng (<code>SecurityAccountRole</code>), cộng thêm override. Kéo ngang để xem hết sơ đồ.<br>EN: An account works at a branch inside one department/team. Roles arrive two ways, from the department and assigned personally, plus overrides. Scroll sideways for the full diagram.</figcaption>
+  </figure>
+</section>
+
+<section class="band"><div class="wrap cols">
+  <div>
+    <h2>Quyền tại chi nhánh Y</h2>
+    <p class="en">EN: Effective access at branch Y.</p>
+    <div class="formula"><code>MAX( role của phòng account đang ở tại Y , role bổ sung tại Y (+ công ty cha nếu includeChildren) ) + override còn hạn</code><br><span class="en">MAX per attribute (viewScope, isWrite, writeScope, isDelete, deleteScope, isPrint, isExport, field-group level). Grants only, never denies. Computed at runtime and cached per (account, branch) — Q37 = A.</span></div>
+    <table class="stack">
+      <thead><tr><th>Tầng role · Tier</th><th>Sở hữu · Owner</th><th>Sửa · Edit</th><th>Ai dùng · Used by</th></tr></thead>
+      <tbody id="tier"></tbody>
+    </table>
+    <h2 style="margin-top:36px">Ví dụ</h2>
+    <p class="en">EN: Example.</p>
+    <table class="stack">
+      <thead><tr><th>Người · Who</th><th>Đứng ở · Node</th><th>Role nhận · Roles</th><th>Thấy chuyến · Sees trips</th></tr></thead>
+      <tbody id="ex"></tbody>
+    </table>
+  </div>
+  <div>
+    <h2>Đổi so với bản trước</h2>
+    <p class="en">EN: Changes since the previous version (flat G-B).</p>
+    <table class="stack">
+      <thead><tr><th>Hạng mục · Item</th><th>Trước · Before</th><th>Giờ · Now</th></tr></thead>
+      <tbody id="cmp"></tbody>
+    </table>
+    <h2 style="margin-top:36px">Câu hỏi và giả định</h2>
+    <p class="en">EN: Questions and assumptions.</p>
+    <table class="stack">
+      <thead><tr><th>Mục · Item</th><th>Trạng thái · Status</th><th>Ghi chú · Note</th></tr></thead>
+      <tbody id="qs"></tbody>
+    </table>
+  </div>
+</div></section>
+
+<script>
+{
+const W=250, COLX=[20,300,580,920,1200], HD=44, LH=18, LANE=40;
+const B={
+ company:{c:0,n:'CoreCompany',t:'core_company',a:['id','code  (BEE-HPH-HN)','localCode','type: ORG | COMPANY | BRANCH','parentId → CoreCompany','parentPath','taxCode','status']},
+ dept:{c:1,n:'CoreDepartment',t:'core_department',chg:1,a:['id','companyId → CoreCompany','parentDepartmentId → self','parentPath','code, name','managerAccountId → CoreAccount','status',{n:'cây ≤ 3 cấp (Phòng → Tổ)'},{n:'1 trưởng / node, không quyết quyền'},{n:'scope DEPARTMENT = node + cây con'}]},
+ deptRole:{c:2,n:'CoreDepartmentRole',t:'core_department_role',chg:1,a:['departmentId → CoreDepartment','roleId → SecurityRole','PK (departmentId, roleId)',{n:'thành viên kế thừa trực tiếp (C2)'},{n:'không kế thừa xuống tổ con'}]},
+ role:{c:3,n:'SecurityRole',t:'security_role · 3 tầng',chg:1,a:['id','code, name','roleType: SYSTEM | CUSTOM','companyId? (NULL = SYSTEM)','departmentId? (role riêng phòng)','sourceRoleId → bản gốc','category: INTERNAL | EXTERNAL','status',{n:'SYSTEM: khoá, chỉ làm template'},{n:'CUSTOM công ty: dùng chung'},{n:'CUSTOM phòng: chỉ phòng đó'}]},
+ accComp:{c:0,n:'CoreCompanyUser',t:'core_company_user (D3)',chg:1,a:['accountId → CoreAccount','companyId (chi nhánh làm việc)','departmentId? → CoreDepartment','isDefault','status',{n:'INTERNAL chưa phân phòng: không app'},{n:'EXTERNAL: 1 dòng, departmentId NULL'}]},
+ account:{c:1,n:'CoreAccount',t:'core_account',chg:1,a:['id','keycloakSub','username, email, phone','fullName','category: INTERNAL | EXTERNAL','companyId (công ty chủ quản)','partnerId? (chỉ EXTERNAL)','status',{n:'bỏ userType: tài xế / đối tác suy ra'}]},
+ accRole:{c:2,n:'SecurityAccountRole',t:'security_account_role',chg:1,a:['accountId, companyId','roleId → SecurityRole','includeChildren','reason?  ·  expiresAt? (O2)','assignedBy, assignedAt','FK kép → CoreCompanyUser',{n:'role bổ sung, có thể có hạn'},{n:'đường duy nhất cho EXTERNAL'}]},
+ roleApp:{c:3,n:'SecurityRoleApp',t:'security_role_app',chg:1,a:['roleId, appId  (PK)','viewScope: DataScope','isWrite  (gồm ghép, duyệt, huỷ, khoá)','writeScope? ≤ viewScope','isDelete, deleteScope? ≤ writeScope','isPrint','isExport']},
+ app:{c:4,n:'SecurityApp',t:'security_app · sync từ code',chg:1,a:['id  (tms.trip, fleet.driver…)','module','label','partnerColumns[]  (scope PARTNER)','assigneeColumn?  (OWN được giao)','deprecated']},
+ owned:{c:0,n:'OwnedEntity «abstract»',t:'extends CompanyEntity · bản ghi giao dịch',chg:1,a:['companyId → CoreCompany','departmentId → CoreDepartment','createdBy (có sẵn) → scope OWN',{n:'bỏ ownerAccountId (Q20)'},{n:'đơn, chuyến, chi phí, hoá đơn'}]},
+ scope:{c:0,n:'DataScope «enum»',t:'viewScope / writeScope',chg:1,a:['INTERNAL:','  OWN < DEPARTMENT < BRANCH','  < COMPANY < ORGANIZATION','EXTERNAL:','  OWN < PARTNER','OWN = mình tạo hoặc được giao','DEPARTMENT = phòng/tổ + cây con',{n:'bỏ GROUP, DEPARTMENT_TREE, ASSIGNED'}]},
+ partner:{c:1,n:'CorePartner',t:'core_partner · partner-master',a:['id','code, name','khách hàng · thầu phụ · carrier']},
+ driver:{c:1,n:'TmsDriver',t:'tms_driver · module Fleet',a:['accountId → CoreAccount','bằng lái, đội xe…']},
+ override:{c:2,n:'SecurityAccountAppOverride',t:'security_account_app_override',a:['companyId, accountId','appId → SecurityApp','viewScope?','isWrite, writeScope?','isPrint, isExport','fieldGroups[]','reason (bắt buộc)','expiresAt','status: ACTIVE | REVOKED',{n:'chỉ cộng thêm quyền (OV1)'}]},
+ roleFG:{c:3,n:'SecurityRoleFieldGroup',t:'security_role_field_group',chg:1,a:['roleId, appId','fieldGroupCode','level: HIDDEN|MASKED|READ|WRITE',{n:'mặc định HIDDEN, merge lấy cao nhất'}]},
+ fg:{c:4,n:'SecurityFieldGroup',t:'security_field_group · sync từ code',a:['appId → SecurityApp','code  (revenue, cost…)','label','columns (jsonb)','deprecated']}
+};
+const ROWS=[['company','dept','deptRole','role'],['accComp','account','accRole','roleApp','app'],[['owned','scope'],['partner','driver'],'override','roleFG','fg']];
+const HEADS=['Tổ chức + bản ghi','Phòng ban · Account','Gán role','Role (3 tầng)','Danh mục từ code'];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let y=58;
+for(const row of ROWS){let end=y;for(const cell of row){let yy=y;for(const id of [].concat(cell)){const b=B[id];b.x=COLX[b.c];b.y=yy;b.h=HD+8+LH*b.a.length;yy+=b.h+26;end=Math.max(end,b.y+b.h)}}y=end+60}
+const VW=COLX[4]+W+20, VH=y-24;
+const P=(id,s,o)=>{const b=B[id];return s==='l'?[b.x,b.y+o]:s==='r'?[b.x+W,b.y+o]:s==='t'?[b.x+o,b.y]:[b.x+o,b.y+b.h]};
+const g1=COLX[1]-15, g2=COLX[2]-15, g3=COLX[3]-45;
+const D=B.dept, R=B.role;
+const acR=P('accComp','r',36), dB=P('dept','b',60);
+const drL=P('driver','l',60), acL=P('account','l',190);
+const ovL=P('override','l',60), acR2=P('account','r',190);
+const arR=P('accRole','r',40), rL=P('role','l',R.h-24);
+const E=[
+ {p:[P('dept','l',60),P('company','r',60)],l:'N–1'},
+ {p:[P('dept','r',14),[D.x+W+12,D.y+14],[D.x+W+12,LANE],[D.x+190,LANE],P('dept','t',190)],l:'parentDepartmentId (cây)',at:[D.x+30,LANE-4]},
+ {p:[P('deptRole','l',60),P('dept','r',60)],l:'N–1'},
+ {p:[P('deptRole','r',60),P('role','l',60)],l:'N–1',l2:'role của phòng'},
+ {p:[P('role','r',14),[R.x+W+12,R.y+14],[R.x+W+12,LANE],[R.x+200,LANE],P('role','t',200)],l:'sourceRoleId: sao chép từ bản gốc',at:[R.x+10,LANE-4]},
+ {p:[P('accComp','t',125),P('company','b',125)],l:'N–1 · chi nhánh làm việc'},
+ {p:[acR,[g1,acR[1]],[g1,dB[1]+22],[dB[0],dB[1]+22],dB],l:'departmentId',s:1},
+ {p:[P('account','l',80),P('accComp','r',80)],l:'1–N'},
+ {p:[P('accRole','l',60),P('account','r',60)],l:'N–1'},
+ {p:[arR,[g3,arR[1]],[g3,rL[1]],rL],l:'N–1',s:1},
+ {p:[P('roleApp','t',125),P('role','b',125)],l:'N–1 · role có nhiều app'},
+ {p:[P('roleApp','r',60),P('app','l',60)],l:'N–1'},
+ {p:[P('roleFG','t',125),P('roleApp','b',125)],l:'nhóm cột theo (role, app)'},
+ {p:[P('fg','t',125),P('app','b',125)],l:'N–1'},
+ {p:[P('account','b',125),P('partner','t',125)],l:'0..1 · chỉ EXTERNAL'},
+ {p:[drL,[g1,drL[1]],[g1,acL[1]],acL],l:'1–1',at:[g1+6,B.driver.y-8]},
+ {p:[ovL,[g2,ovL[1]],[g2,acR2[1]],acR2],l:'N–1',s:1}
+];
+function box(b){
+ let s=`<g class="bx${b.chg?' chg':''}${b.opt?' opt':''}"><rect class="fr" x="${b.x}" y="${b.y}" width="${W}" height="${b.h}" rx="5"/><rect class="hd" x="${b.x+1}" y="${b.y+1}" width="${W-2}" height="${HD-1}" rx="4"/><line class="sep" x1="${b.x}" x2="${b.x+W}" y1="${b.y+HD}" y2="${b.y+HD}"/><text class="nm" x="${b.x+10}" y="${b.y+19}">${esc(b.n)}</text><text class="tb" x="${b.x+10}" y="${b.y+35}">${esc(b.t)}</text>`;
+ b.a.forEach((a,i)=>{const yy=b.y+HD+18+i*LH;s+=typeof a==='string'?`<text class="at" x="${b.x+10}" y="${yy}">${esc(a)}</text>`:`<text class="nt" x="${b.x+10}" y="${yy}">${esc(a.n)}</text>`});
+ return s+'</g>';
+}
+function edge(e){
+ const p=e.p;let s=`<path class="ed" d="M${p.map(q=>q.join(',')).join('L')}" marker-end="url(#ar)"/>`;
+ if(e.at)return s+`<text class="el" x="${e.at[0]}" y="${e.at[1]}">${esc(e.l)}</text>`;
+ let k=e.s;
+ if(k==null){let best=-1;for(let i=0;i<p.length-1;i++){const L=Math.abs(p[i+1][0]-p[i][0])+Math.abs(p[i+1][1]-p[i][1]);if(L>best){best=L;k=i}}}
+ const a=p[k],b=p[k+1],mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2;
+ if(a[1]===b[1]){s+=`<text class="el" x="${mx}" y="${my-5}" text-anchor="middle">${esc(e.l)}</text>`;if(e.l2)s+=`<text class="el" x="${mx}" y="${my+15}" text-anchor="middle">${esc(e.l2)}</text>`}
+ else s+=`<text class="el" x="${mx+6}" y="${my+4}">${esc(e.l)}</text>`;
+ return s;
+}
+const svg=document.getElementById('dg');
+svg.setAttribute('viewBox',`0 0 ${VW} ${VH}`);
+svg.innerHTML='<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="currentColor"/></marker></defs>'
+ +HEADS.map((h,i)=>`<text class="ch" x="${COLX[i]}" y="16">${esc(h)}</text>`).join('')
+ +Object.values(B).map(box).join('')
+ +E.map(edge).join('');
+
+const row=(cells)=>`<tr>${cells.map(c=>`<td>${c}</td>`).join('')}</tr>`;
+const bi=(vi,en)=>`${vi}${en?`<span class="en">${en}</span>`:''}`;
+const TIER=[
+ [bi('<b>SYSTEM</b>'),bi('hệ thống','platform'),bi('<span class="no">khoá</span>','locked'),bi('chỉ để sao chép, không gán','copy source only, never assigned')],
+ [bi('<b>CUSTOM công ty</b>','company'),bi('công ty (BEE)','the company'),bi('<span class="ok">admin công ty</span>','company admin'),bi('dùng chung mọi phòng trong cây công ty','shared by every department in the company tree')],
+ [bi('<b>CUSTOM phòng</b>','department'),bi('1 phòng ban','one department'),bi('<span class="ok">admin chi nhánh</span>','branch admin'),bi('chỉ phòng đó, tạo khi cần khác','that department only, created when it must differ')]
+];
+document.getElementById('tier').innerHTML=TIER.map(row).join('');
+const EX=[
+ [bi('Chị B'),bi('Phòng Vận hành HPH'),bi('<code>DISPATCH_LEAD (BEE)</code>','từ phòng · from department'),bi('cả phòng + mọi tổ (DEPARTMENT, đứng ở node phòng)','whole department + teams: DEPARTMENT at the department node')],
+ [bi('Anh A'),bi('Tổ Điều xe 1'),bi('<code>DISPATCHER (BEE)</code>','từ tổ · from team'),bi('chỉ Tổ 1 (DEPARTMENT, đứng ở node tổ)','Tổ 1 only: DEPARTMENT at a team node')],
+ [bi('Anh C'),bi('Tổ Điều xe 1 HCM'),bi('<code>DISPATCHER (Vận hành HCM)</code>','bản riêng · department copy'),bi('chỉ tổ của C, không xuất Excel','C’s team only, no Excel export')],
+ [bi('Chị D'),bi('Phòng Vận hành HPH'),bi('<code>DISPATCH_LEAD</code> + <code>VIEWER_REPORT</code>','phòng + bổ sung riêng · dept + personal'),bi('cả phòng, thêm báo cáo chi nhánh','department + branch reports')],
+ [bi('Nhà xe X'),bi('— (EXTERNAL)'),bi('<code>PARTNER_ADMIN</code>','chỉ qua role bổ sung · personal only'),bi('mọi chuyến giao cho X (PARTNER)','all trips given to X: PARTNER')],
+ [bi('Tài xế Y (nhà xe X)'),bi('— (EXTERNAL)'),bi('<code>DRIVER</code>','role bổ sung · personal'),bi('chuyến được giao cho Y (OWN)','trips assigned to Y: OWN')]
+];
+document.getElementById('ex').innerHTML=EX.map(row).join('');
+const CMP=[
+ [bi('Group','Group'),bi('<code>security_group</code> + member + group_role'),bi('<span class="no">bỏ</span>','removed')],
+ [bi('Phòng ban','Departments'),bi('phẳng','flat'),bi('cây ≤ 3 cấp (<code>parentDepartmentId</code>)','tree, ≤ 3 levels')],
+ [bi('Role đến từ','Roles come from'),bi('group','groups'),bi('phòng ban (<code>core_department_role</code>) + gán riêng (<code>security_account_role</code>)','department + personal')],
+ [bi('Role','Roles'),bi('SYSTEM / CUSTOM công ty','2 tiers'),bi('SYSTEM khoá → CUSTOM công ty → CUSTOM phòng','3 tiers')],
+ [bi('Thang scope','Scope ladder'),bi('<code>OWN &lt; DEPARTMENT &lt; BRANCH &lt; COMPANY &lt; ORG</code>'),bi('<code>OWN &lt; DEPARTMENT &lt; BRANCH &lt; COMPANY &lt; ORG</code>, <code>DEPARTMENT</code> luôn gồm cây con','DEPARTMENT always includes the subtree')],
+ [bi('Account EXTERNAL','External accounts'),bi('không có dòng account_company','no account_company row'),bi('1 dòng ở công ty chủ quản, role qua <code>security_account_role</code>','one row at home company, roles assigned personally')]
+];
+document.getElementById('cmp').innerHTML=CMP.map(row).join('');
+const QS=[
+ [bi('<b>Q37</b>'),bi('<span class="ok">A</span>','decided'),bi('tính lúc chạy + cache, không bảng tính sẵn','runtime + cache, no stored table')],
+ [bi('<b>Q29 · Q30</b>'),bi('<span class="ok">đã chốt</span>','decided'),bi('action nghiệp vụ trong isWrite; tách isDelete','business actions in isWrite; separate isDelete')],
+ [bi('<b>Q27 · Q28</b>'),bi('<span class="ok">đã chốt</span>','decided'),bi('nhóm cột HIDDEN &lt; MASKED &lt; READ &lt; WRITE','four column-group levels')],
+ [bi('<b>Q11 · Q31 · D5</b>'),bi('<span class="ok">đã chốt</span>','decided'),bi('bỏ userType; EXTERNAL OWN &lt; PARTNER; 1 trưởng / node','no userType; external ladder; one head per node')],
+ [bi('<b>Q20 · Q26</b>'),bi('<span class="ok">đã chốt</span>','decided'),bi('OWN = createdBy; INTERNAL chưa có phòng = không app nào','OWN uses createdBy; unplaced internal users get nothing')],
+ [bi('<b>Q30</b> xoá','delete'),bi('<span class="ok">đã chốt: D2</span>','decided'),bi('deleteScope riêng ≤ writeScope, cần isWrite','own deleteScope ≤ writeScope, requires isWrite')],
+ [bi('<b>Q26</b> EXTERNAL'),bi('<span class="ok">đã chốt</span> · <span class="as">⚑ cần review lại</span>','decided, flagged for review'),bi('miễn phòng ban, role qua security_account_role','no department; personal roles')],
+ [bi('<b>D3</b> tên bảng','table name'),bi('<span class="ok">đã chốt</span>','decided'),bi('đổi core_account_company → core_company_user','rename')],
+ [bi('<b>3.1 · 3.3 · 4.2</b>'),bi('<span class="ok">đã chốt</span>','decided'),bi('role công ty dùng chung; 1 phòng / 1 công ty (công ty khác được phòng khác); giữ override','shared company roles; one dept per company node; keep overrides')],
+ [bi('<b>4.2+</b> ngoại lệ','exceptions'),bi('<span class="ok">đã chốt: O2</span>','decided'),bi('role bổ sung có reason + expiresAt; phase 2 uỷ quyền + xin/duyệt','time-bound personal roles; phase 2 delegation + requests')],
+ [bi('<b>EXTERNAL</b> role mặc định','default roles'),bi('<span class="as">đề xuất</span>','proposal'),bi('SYSTEM → CUSTOM công ty; tự gán theo loại đối tác (copy) + nút Áp lại','copied default roles by partner type')]
+];
+document.getElementById('qs').innerHTML=QS.map(row).join('');
+}
+</script>
+</body>
+</html>

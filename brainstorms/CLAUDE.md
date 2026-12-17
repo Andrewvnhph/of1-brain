@@ -110,6 +110,62 @@ The session runs as a loop: session start → user prompt → next prompt → **
 - Reconcile the new prompt against the whole current brainstorm/design picture; if it drifts
   or conflicts → make it consistent (update the relevant TODO/Summary) before running the pipeline.
 
+## Research before proposing / Nghiên cứu trước khi đề xuất (HARD RULE)
+
+- Mọi phương án / đề xuất thiết kế (data model, kiến trúc, phân quyền, quy trình nghiệp vụ…)
+  **PHẢI** dựa trên nghiên cứu: (1) **tài liệu chính thống** — doc chính thức của vendor/framework,
+  chuẩn (ISO, UN/CEFACT, W3C, OWASP, RFC…), luật/quy định liên quan; (2) **các hệ thống tương tự
+  trên thế giới** (vd ERP: SAP, Oracle, Dynamics 365, Odoo; logistics: CargoWise, Magaya,
+  Descartes, Oracle OTM; SaaS: Salesforce…).
+  EN: Every design option/proposal MUST be grounded in research of (1) authoritative sources —
+  official vendor/framework docs, standards, relevant law; (2) comparable systems worldwide.
+- Không đề xuất chỉ dựa trên trí nhớ / suy luận. Tra cứu thật (web / doc) và **ghi nguồn** (link).
+  EN: Do not propose from memory alone — actually look it up and cite sources (links).
+- Design phải có mục **"Nghiên cứu / Research"**: bảng so sánh các hệ thống (cách họ làm, ưu/nhược),
+  link nguồn, và lý do chọn / loại từng phương án. Câu trả lời chat có đề xuất cũng nêu ngắn
+  các hệ thống đã đối chiếu + link.
+  EN: Designs need a "Research" section: comparison table, source links, and why each option
+  was chosen or rejected. Chat replies that propose something also briefly cite the systems compared.
+- Chỗ nào nguồn không xác nhận được → ghi rõ `unverified` thay vì khẳng định.
+  EN: Anything not confirmed by a source is marked `unverified`, never stated as fact.
+
+## Task lớn → chia nhỏ + nhiều agent / Large tasks → small work packages + agents (HARD RULE)
+
+**Khi nào / When**: phase code của 1 TODO có **> 8 task** trong `tasks.md`, **hoặc** chạm **≥ 2 module / tầng** (DB + backend + frontend…),
+**hoặc** ước lượng **> 1 ngày** làm tuần tự. EN: more than 8 tasks, or ≥ 2 modules/layers, or > 1 day of sequential work.
+
+1. **Chia work package (WP)** — mỗi WP ≤ ~½ ngày, có: mục tiêu, **file / package sở hữu riêng** (không 2 WP cùng sửa 1 file),
+   spec scenario phải pass, lệnh test, phụ thuộc WP nào. Ghi vào design (mục "Work breakdown") + gắn tag `[WPn]` trong `tasks.md`.
+   EN: each WP ≤ ~½ day with goal, exclusively owned files, scenarios, test command and dependencies; recorded in the design and tasks.
+2. **Nền tảng trước (WP0, 1 agent)**: schema DB (mọi Liquibase changeset), entity, repository, enum, interface / hợp đồng RPC (DTO,
+   tên method, mã lỗi) và SPI giữa các module. **Chỉ WP0 được tạo migration.** Các WP sau code theo hợp đồng này.
+   EN: one foundation WP owns all migrations, entities, repositories and the RPC/SPI contracts; later WPs code against them.
+3. **Chia đợt (wave) theo phụ thuộc**; WP trong cùng đợt chạy song song.
+   **Số agent = số WP lớn nhất trong 1 đợt** (+1 agent review cuối), trần mặc định **6** (cần nhiều hơn ⇒ hỏi dev).
+   EN: waves follow dependencies; agents = widest wave + 1 reviewer, default cap 6.
+4. **Cô lập**: mỗi agent làm trong **git worktree riêng** của repo đích, nhánh con `ai/<slug>-wp<n>` tách từ `ai/<slug>`;
+   commit trên nhánh con; AI merge về `ai/<slug>` theo thứ tự WP sau mỗi đợt. Không đụng working tree đang dở của dev / session khác.
+   EN: each agent works in its own worktree on `ai/<slug>-wp<n>`; the AI merges back into `ai/<slug>` after each wave.
+   - **Vị trí worktree (dev 2026-12-11, phương án B + C)**: **không** tạo thư mục cố định ngoài repo (không `../<repo>-<slug>`,
+     không `C:/OF1/.worktrees/`). Worktree chỉ là **tạm**, đặt trong **scratchpad của session**: `<scratchpad>/wt/<slug>`
+     và `<scratchpad>/wt/<slug>-wp<n>`.
+     EN: no permanent folders outside the repo; worktrees are temporary and live in the session scratchpad.
+   - **Dọn dẹp bắt buộc**: worktree WP con gỡ ngay sau khi merge vào `ai/<slug>`; worktree tích hợp gỡ **ngay khi code + review
+     xong** (không đợi PR). Từ đó nhánh `ai/<slug>` chỉ còn trong git; dev tự `git checkout` trong repo chính.
+     Cách gỡ: `git worktree remove`, xoá phần sót (vd `node_modules` bị khoá trên Windows), `git worktree prune`. Nhánh giữ lại.
+     EN: sub-WP worktrees are removed right after merge; the integration worktree right after code + review, not at PR time;
+     the branch then lives only in git. Remove, delete leftovers, prune; keep branches.
+   - **Không để file tạm ngoài repo** (patch, dump, log…): dùng scratchpad của session; patch chuyển code giữa repo xoá ngay sau khi áp.
+     EN: no temp files (patches, dumps, logs) outside the repo; use the session scratchpad and delete patches once applied.
+5. **Brief agent** đủ để làm độc lập: đường dẫn repo / worktree, file sở hữu, file chỉ đọc, hợp đồng WP0, scenario, TDD (RED trước),
+   lệnh test, quy ước code của repo; **không** push, không sửa file ngoài phạm vi.
+   EN: briefs are self-contained: paths, owned/read-only files, contracts, scenarios, TDD, test commands; no pushes, no out-of-scope edits.
+6. **Đợt cuối = tích hợp + review**: merge, chạy toàn bộ test, `/code-review`, sửa CRITICAL/HIGH (agent review độc lập, không phải agent đã code).
+   EN: the last wave integrates, runs every test and reviews with a fresh agent; CRITICAL/HIGH fixed before reporting.
+7. **Báo trước khi chạy**: AI nêu bảng WP, số đợt, **số agent ước lượng** và rủi ro (DB dùng chung, xung đột merge) trong chat + Summary.
+   Dev đã duyệt phase code thì chạy luôn, không hỏi lại.
+   EN: the AI states the WP table, waves, estimated agent count and risks first; once code is approved it proceeds without asking again.
+
 ## Safety rules
 
 - Ambiguous TODO (affecting scope/behavior/acceptance) → record an **assumption** in the design
