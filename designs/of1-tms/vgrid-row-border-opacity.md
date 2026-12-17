@@ -94,3 +94,22 @@ EN: tmsv2 node_modules lacked develop's new deps; installed from the lockfile so
   EN: Thin is a true hairline only on HiDPI / ≥150 % scaling; at 100 % / 125 % it looks like 1px.
 - Cell là `border-box` (Bootstrap) → viền dày lấy vào nội dung, chiều cao dòng không đổi. EN: border-box, so row height is unchanged.
 - of1-tms `df372e268e`: test:v2 197/197, tsc 81, dev-build ✓. tmsv2 `8b26095` (`of1-v-grid-cell-border-width`): vitest 530/530, tsc 28, host build ✓.
+
+## 9. Cập nhật 2026-12-17 (4) — mức màu đặc Light / Normal / Strong / Solid colour levels
+
+- Dev đề nghị 0.2 / 0.5 / 1px. Đo Chrome headless (`getComputedStyle` + kích thước box) / Measured:
+
+  | DPR | 0.2px | 0.5px | 1px |
+  |---|---|---|---|
+  | 1 | 1 | 1 | 1 |
+  | 1.25 | 0.8 | 0.8 | 0.8 |
+  | 1.5 | 0.667 | 0.667 | 0.667 |
+  | 2 | 0.5 | 0.5 | 1 |
+
+  → viền < 1 pixel màn hình bị làm tròn lên 1 pixel màn hình; 0.2 ≡ 0.5 luôn, cả 3 như nhau ở 100–150 %. "Nhạt hơn" phải đến từ **màu**.
+  EN: sub-pixel widths snap to one screen pixel; lighter must come from colour.
+- Dev đồng ý thử: **Light / Normal (mặc định) / Strong**, màu **đặc** (không alpha), viền 1px. `CellBorderWidth` → `CellBorderLevel`;
+  localStorage `of1-tms-vgrid-cell-border-level` → class root `of1-tms-v-grid-borders-light` / `-strong` (Normal không class).
+  Light: dòng `slate-4`, cột `slate-5` (dark: `#323539`, giữa slate-5 và slate-6 vì slate-4/5 là nền dòng ở dark); Strong: `slate-7`. Header giữ `--grid-col-border`.
+  Assumption: bỏ lựa chọn độ dày (chỉ giữ mức màu). EN: width option dropped, colour levels only.
+- of1-tms `cf8a9daae9`: test:v2 197/197, tsc 81, dev-build ✓. tmsv2 `78530dc`: vitest 530/530, tsc 28, host build ✓.

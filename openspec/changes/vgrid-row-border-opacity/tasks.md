@@ -15,6 +15,7 @@
 - [x] Phương án (a): "Cell borders" áp viền cột thân bảng, header giữ đặc; `CellBorderOpacity` (`f430eec122`, tmsv2 `1a3c03c`)
 - [x] Cuộn lag → chỉ hiện | ẩn (checkbox `CellBorders`, bỏ slider / alpha) — `a5f58bdd84`, tmsv2 `7d45945`; benchmark headless ghi ở design §7
 - [x] Ẩn làm mất ranh giới cột → độ dày Thin / Normal / Thick (`CellBorderWidth`) — `df372e268e`, tmsv2 `8b26095`
+- [x] 0.2 / 0.5 / 1px không phân biệt được (đo Chrome) → mức màu đặc Light / Normal / Strong (`CellBorderLevel`) — `cf8a9daae9`, tmsv2 `78530dc`
 
 ## 3. Docs
 - [x] 3.1 Design, brainstorm `[x]` + Summary, `of1-tms/overview.md`, `of1-tmsv2/overview.md`
