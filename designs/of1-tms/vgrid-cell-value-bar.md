@@ -96,3 +96,16 @@ EN: kept the bar position instead of an inline detail row; borrowed AG Grid's cu
 - Sửa: `GoodsItemsBarListEditor.createVGridConfig` bật `enable: true` cho record editor + mọi field editor. → đổi `afc544690b`: không ép cứng, lấy theo config — `enable = !!config.record.editor?.enable` rồi gán xuống từng field editor (đúng việc nút toolbar làm). of1-tms `5a799fe78e` (test:v2 213/213, tsc 81, dev-build ✓). Không đụng VGrid → không port tmsv2.
 - Ghi chú cho of1-webui (read-only, không sửa): việc đồng bộ `enable` nằm trong render của nút toolbar là phụ thuộc ngầm; nếu muốn, dev có thể chuyển xuống lúc init context.
 - §7.1 suy luận "input Dim giành focus" không phải nguyên nhân chính (bỏ editor Dim vẫn giữ theo yêu cầu dev).
+
+## 8. Icon cuối ô + License Plate (2026-12-17) / End icon + License Plate
+
+Dev: thêm icon cuối cho các ô có thanh tuỳ biến để phân biệt; làm tương tự cho License Plate.
+
+- VGrid: `FieldCellValueBar.icon?: Icon | false` (mặc định `ChevronsDown`) — `CellEdges.valueBarIcon` thêm 1 slot cuối ô (sau `renderCellEnd`), chỉ khi `record.cellValueBar` bật. CSS `.of1-tms-v-grid-value-bar-icon` (blue-9).
+- License Plate: bỏ editor ô (input + nút popup); `TMSBillTruckBar` (5 dòng):
+  - bill có `vendorBills` và không có `trackings` → `UITMSVendorBillTrackingList` (`getOrCreateVendorBillByTmsBill` / `saveVendorBill`), như popup vendor bill;
+  - còn lại → `QuickInputTrackingVehicleInfoList` (`searchTrackingVehicleInfo` / `saveTrackingVehicleInfos`) + cột chọn dòng để Delete chạy trên dòng đã tick (1 confirm, `deleteVehicleTripGoodsTrackings`); nút Clone / Delete từng dòng giữ nguyên; cần có vendor (như nút popup cũ).
+  - Lưu trips xong → `updateTMSBillData` cho dòng bill + reload list (dòng mới có id, Save lần 2 không tạo trùng).
+- `ValueBarList.ts`: `barListConfig` (ẩn toolbar + footer, editor cột theo `record.editor.enable`) + `BAR_BUTTON_CLASS`, dùng chung Dim / License Plate.
+- **Giả định / assumption**: "làm tương tự" = như Dim — bỏ editor ô License Plate (không gõ biển số trực tiếp trong ô nữa), sửa trong thanh.
+- of1-tms `3b3531149d` (test:v2 217/217, tsc 81, dev-build ✓); tmsv2 `b3cab82` (phần icon VGrid; vitest 543/543, tsc 28, host build ✓).
