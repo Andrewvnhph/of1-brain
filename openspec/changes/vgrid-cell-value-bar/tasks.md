@@ -4,6 +4,8 @@
 - [x] 1.3 test:v2 205/205 · tsc 81 · dev-build ✓ · commit + push `47ab215b77`
 - [ ] 1.4 Dev thử tay: click / mũi tên / Tab, click ngoài, BBRef dropdown, footer ghim / auto-hide, dark mode
 
+- [x] 1.5 Chiếm chỗ riêng sát Total, đẩy thanh cuộn lên, nổi bật hơn — `651d8e6049`
+
 ## 2. tmsv2
 - [x] 2.1 Port, vitest 537/537, tsc 28, host build ✓, `cf82234`
 

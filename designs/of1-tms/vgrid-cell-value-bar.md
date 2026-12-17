@@ -43,3 +43,14 @@ Phương án / Options:
 - Thanh che dòng dữ liệu cuối đang thấy; nếu ô đang chọn nằm ở dòng đó thì bị che (cuộn lên 1 dòng). EN: covers the last visible row.
 - Giá trị đọc từ record: khi đang gõ, thanh hiện giá trị **đã commit** (cập nhật khi rời / đổi input), chưa theo từng phím.
 - Reload dữ liệu không xoá thanh; click ô khác sẽ cập nhật.
+
+## 6. Cập nhật 2026-12-17 — chiếm chỗ riêng sát Total + nổi bật hơn / Own row on the totals + accent look
+
+- Dev: khi hiện, thanh **sát dòng Total và đẩy thanh cuộn ngang lên**; làm thanh **nổi bật hơn** → chuyển từ phương án C (phủ) sang **B (chiếm chỗ)**.
+  EN: the bar now takes its own row flush on the totals, pushing the scrollbar up; accent styling.
+- `reserveValueBar(h, barH, shown)`: vùng dữ liệu bớt 1 dòng khi thanh hiện → thanh cuộn ngang đi lên; `valueBarTop = dataTop + dataHeight` (ngay dưới thanh cuộn).
+  Total ghim: footer được đẩy xuống (`marginTop = valueBarSpace()`), nút ghim theo (`getFooterTop + valueBarSpace`). Total auto-hide (overlay) giữ vị trí cũ trên thanh cuộn.
+- TableView subscribe `FocusedCellStore` → vẽ lại khi thanh hiện / ẩn; vừa hiện mà ô focus bị khuất → `keepFocusedCellInView` cuộn lưới cho thấy ô.
+- Giao diện: nền `blue-3`, viền trên 2px `blue-8`, nhãn cột dạng chip `blue-9` chữ trắng, giá trị `blue-12` đậm vừa.
+- Bỏ giới hạn "che dòng cuối" ở §5 (không còn phủ). Đánh đổi: vùng dữ liệu co / giãn 1 dòng mỗi lần thanh hiện / ẩn.
+- of1-tms `651d8e6049`: test:v2 207/207, tsc 81, dev-build ✓. tmsv2 `2d77409`: vitest 539/539, tsc 28, host build ✓.
