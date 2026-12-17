@@ -113,3 +113,4 @@ EN: tmsv2 node_modules lacked develop's new deps; installed from the lockfile so
   Light: dòng `slate-4`, cột `slate-5` (dark: `#323539`, giữa slate-5 và slate-6 vì slate-4/5 là nền dòng ở dark); Strong: `slate-7`. Header giữ `--grid-col-border`.
   Assumption: bỏ lựa chọn độ dày (chỉ giữ mức màu). EN: width option dropped, colour levels only.
 - of1-tms `cf8a9daae9`: test:v2 197/197, tsc 81, dev-build ✓. tmsv2 `78530dc`: vitest 530/530, tsc 28, host build ✓.
+- Dev: mặc định **Light** (`2f745fecff`; tmsv2 `9ec6074`). Chưa lưu gì / giá trị lạ → Light; VGrid gắn class `-borders-light` khi mount. EN: default level is Light.

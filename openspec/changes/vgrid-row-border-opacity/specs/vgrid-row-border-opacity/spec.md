@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: Cell border level in the Cols modal
-The VGrid Columns Control modal SHALL offer "Cell borders" with three levels — Light, Normal (default), Strong — that set the colour of the row lines and the body column lines of every mounted grid. Each level SHALL be a solid colour (no alpha) at 1px. Header column lines SHALL stay unchanged.
+The VGrid Columns Control modal SHALL offer "Cell borders" with three levels — Light (default), Normal, Strong — that set the colour of the row lines and the body column lines of every mounted grid. Each level SHALL be a solid colour (no alpha) at 1px. Header column lines SHALL stay unchanged.
 
 #### Scenario: Light
 - **WHEN** the user picks Light
@@ -13,10 +13,10 @@ The VGrid Columns Control modal SHALL offer "Cell borders" with three levels —
 
 #### Scenario: Default
 - **WHEN** nothing is stored
-- **THEN** Normal is selected, the root has no level class, and lines look as before
+- **THEN** Light is selected and the root gets `of1-tms-v-grid-borders-light`
 
 ### Requirement: Setting persists per browser
-The level SHALL be stored in localStorage (`of1-tms-vgrid-cell-border-level` = `light` | `normal` | `strong`; tmsv2 `of1-v-grid-cell-border-level`) and applied to every grid when it mounts; any other value means Normal.
+The level SHALL be stored in localStorage (`of1-tms-vgrid-cell-border-level` = `light` | `normal` | `strong`; tmsv2 `of1-v-grid-cell-border-level`) and applied to every grid when it mounts; any other value means Light.
 
 #### Scenario: Reload
 - **WHEN** the user picked Light and reloads
