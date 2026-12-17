@@ -15,6 +15,7 @@
 
 | # | TODO (tóm tắt) | Scope | Branch · PR | Thời gian | Duration | Outcome |
 |---|---|---|---|---|---|---|
+| 82 | **TMSBillListV2 footer request-trip gọn**: số đếm dạng k, nút ngày + ô summary liền khối, ô hẹp 5px | `bill` | `ai/vgrid-row-border-opacity` · `117ad4d811` (pushed, chưa MR) | 2026-12-17 | **<1 ngày** | 🟡 pushed → chờ dev test tay + MR |
 | 81 | **VGrid: thanh giá trị ô đang focus trên Total** (kiểu formula bar, `record.cellValueBar`, TMSBillListV2 bật; chiếm dòng riêng sát Total, nổi bật `651d8e6049`); đồng bộ tmsv2 (`cf82234`, `2d77409`) | `+ui` | `ai/vgrid-row-border-opacity` · `47ab215b77` (pushed, chưa MR) | 2026-12-17 | **<1 ngày** | 🟡 pushed → chờ dev test tay + MR |
 | 80 | **TMSBillListV2 ô địa chỉ: icon Partner Address inline** — pill hover che icon BBRef → bỏ `cellEndOnHover` | `bill,+ui` | `ai/vgrid-row-border-opacity` · `c0359dc8cb` + `7212ea70a4` + `7d208dd9ae` (tmsv2 `0bf01c6`) (pushed, chưa MR) | 2026-12-17 | **<1 ngày** | 🟡 pushed → chờ dev test tay + MR |
 | 79 | **VGrid: "Cell borders" trong Cols** — cuối cùng là mức màu đặc Light / Normal / Strong, mặc định Light (`cf8a9daae9`, `2f745fecff`; đã thử slider mờ → lag, hiện | ẩn → mất ranh giới cột, độ dày < 1px → không phân biệt); viền dòng + viền cột thân bảng (header giữ), `@property` `<color>` (mix 1 lần trên root), lưu localStorage mọi bảng, mặc định 50 % (`3476427694`); đồng bộ tmsv2 (`1f1470f`, `60efac5`) | `+ui` | `ai/vgrid-row-border-opacity` · `539aef9f06` (pushed, chưa MR) | 2026-12-17 | **<1 ngày** | 🟡 pushed → chờ dev test tay + MR |
