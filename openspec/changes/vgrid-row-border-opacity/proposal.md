@@ -6,7 +6,7 @@ EN: the dev wants to tune the VGrid row-line opacity from the Cols modal; the ea
 
 ## What Changes
 
-- Modal Columns Control: dòng "Row borders" + `WSlider` 0–100 % (bước 5), lưu localStorage cho mọi grid, mặc định 100 %.
+- Modal Columns Control: dòng "Row borders" + `WSlider` 0–100 % (bước 5), lưu localStorage cho mọi grid, mặc định 50 %.
 - `--grid-row-border-alpha` set trên root grid; màu viền dòng = `@property` `<color>` (mix 1 lần trên root). Viền cột không đổi.
 - Port tmsv2 `wbootstrap/grid` (prefix `of1-v-grid`, `--of1-grid-row-line`).
 

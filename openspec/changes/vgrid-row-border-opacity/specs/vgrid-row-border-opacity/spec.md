@@ -9,10 +9,10 @@ The VGrid Columns Control modal SHALL show a "Row borders" slider (0–100 %, st
 
 #### Scenario: Default
 - **WHEN** nothing is stored
-- **THEN** the slider shows 100 % and row lines look as before
+- **THEN** the slider shows 50 % and row lines are drawn at 50 % of the theme colour
 
 ### Requirement: Setting persists per browser
-The value SHALL be stored in localStorage (`of1-tms-vgrid-row-border-opacity`; tmsv2 `of1-v-grid-row-border-opacity`) and applied to every grid when it mounts. Stored values SHALL be clamped to 0–100; invalid values SHALL fall back to 100.
+The value SHALL be stored in localStorage (`of1-tms-vgrid-row-border-opacity`; tmsv2 `of1-v-grid-row-border-opacity`) and applied to every grid when it mounts. Stored values SHALL be clamped to 0–100; invalid values SHALL fall back to the default 50.
 
 #### Scenario: Reload
 - **WHEN** the user set 40 % and reloads the page

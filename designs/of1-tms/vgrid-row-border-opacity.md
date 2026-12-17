@@ -33,7 +33,7 @@ Phương án / Options:
 
 ## 3. Thiết kế / Design
 
-- `view/RowBorderOpacity.ts` (logic thuần): key `of1-tms-vgrid-row-border-opacity` (localStorage, mặc định 100 = như hiện tại),
+- `view/RowBorderOpacity.ts` (logic thuần): key `of1-tms-vgrid-row-border-opacity` (localStorage, mặc định **50 %** — `ROW_BORDER_OPACITY_DEFAULT`, dev 2026-12-17; fallback CSS `var(--grid-row-border-alpha, 50%)` khớp),
   biến `--grid-row-border-alpha`, event `of1-tms-vgrid-row-border-opacity-change`; `clamp` 0..100, `read`, `apply(ele, percent)`, `save` (try/catch storage).
 - `stylesheet.scss`: `@property --of1-tms-grid-row-line { syntax: '<color>'; inherits: true; initial-value: transparent; }`;
   light `color-mix(in srgb, var(--slate-5) var(--grid-row-border-alpha, 100%), transparent)`, dark dùng `--slate-6`;
