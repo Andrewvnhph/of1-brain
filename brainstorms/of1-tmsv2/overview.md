@@ -15,6 +15,7 @@
 
 | # | TODO (tóm tắt) | Scope | Branch · PR | Thời gian | Duration | Outcome |
 |---|---|---|---|---|---|---|
+| — | **VGrid: thanh giá trị ô đang focus trên Total** (port of1-tms `47ab215b77`; opt-in `record.cellValueBar`, chưa grid nào bật) | `+ui` | `ai/vgrid-row-border-opacity` · `cf82234` (pushed, chưa MR) | 2026-12-17 | **<1 ngày** | 🟡 pushed |
 | — | **VGrid: "Cell borders" trong Cols — mức màu Light / Normal / Strong (`78530dc`)** (port of1-tms `539aef9f06` → `f430eec122`; mặc định 50 %, viền cột thân bảng; `60efac5`, `1a3c03c`) — `--of1-grid-row-line` `@property`, key `of1-v-grid-row-border-opacity` | `+ui` | `ai/vgrid-row-border-opacity` · `1f1470f` (pushed, chưa MR) | 2026-12-17 | **<1 ngày** | 🟡 pushed → chờ dev MR |
 | 38 | **sql-map-record** — `queryForListCamel` trả `SqlMapRecord` (getter có kiểu qua `Number`, JSON giữ nguyên); 27 file gọi bỏ ép kiểu tay + helper lặp; guard test cấm ép kiểu dòng SQL | `core` `tms` | `ai/sql-map-record` `61c7e13` · pushed | 2026-12-16 → 2026-12-16 | **<1 ngày** | 🟡 pushed → chờ MR / merge |
 | 37 | **rbac-remove-override** — bỏ quyền ngoại lệ, quyền tạm thời = role cá nhân có hạn; changeset HALT nếu còn override ACTIVE | `core` `tms` `ui` `db` | `ai/rbac-remove-override` `ed6def1` · pushed (+ giới hạn phạm vi theo cấp công ty) | 2026-12-16 → 2026-12-16 | **<1 ngày** | 🟡 chờ push / MR (sau rbac-field-entity) |

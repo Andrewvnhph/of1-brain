@@ -1,0 +1,45 @@
+# VGrid — thanh giá trị ô (kiểu formula bar) / Cell value bar
+
+> TODO: `brainstorms/of1-tms/mchien.md` — "[+ui] VGrid: click ô → giá trị ô hiện 1 dòng trên Total; chỉ hiện khi focus 1 ô" (2026-12-17)
+> OpenSpec: `openspec/changes/vgrid-cell-value-bar/` · Code: of1-tms `ai/vgrid-row-border-opacity` `47ab215b77` · tmsv2 `cf82234`
+
+## 1. Bối cảnh / Context
+
+Giá trị nhiều cột (vd địa chỉ sender / receiver của TMSBillListV2) dài hơn ô / input → không đọc hết được.
+Dev muốn: click (focus) 1 ô → hiện 1 dòng ngay trên Total chứa giá trị ô đó; không focus ô nào → ẩn.
+EN: long values don't fit the cell; show the focused cell's full value in one row above the totals, hidden otherwise.
+
+## 2. Nghiên cứu / Research
+
+| Hệ thống / System | Cách làm / How | Ghi chú |
+|---|---|---|
+| Excel — Formula bar | Thanh trên lưới luôn hiện nội dung đầy đủ của ô đang chọn; mở rộng bằng Ctrl+Shift+U hoặc kéo; không tự giãn | [Ablebits — formula bar](https://www.ablebits.com/office-addins-blog/2016/01/21/formula-bar-excel/), [MrExcel — long formulas](https://mrexcel.com/excel-tips/long-formulas-in-the-formula-bar) |
+| Google Sheets — formula bar | Tương tự Excel (thanh trên lưới) | `unverified` (không tra riêng) |
+| AG Grid — Status Bar | Thanh dưới lưới (`statusBar`) gồm các panel; một số panel **chỉ hiện khi có vùng chọn ô**; panel tuỳ biến được | [AG Grid status bar](https://www.ag-grid.com/react-data-grid/status-bar/) |
+
+Phương án / Options:
+- **A. Thanh trên toolbar (như Excel)** — loại: dev chỉ định vị trí "trên Total"; xa ô đang sửa ở bảng cao.
+- **B. Dòng chiếm chỗ (giảm vùng dữ liệu khi hiện)** — loại: mỗi lần hiện / ẩn đổi chiều cao react-window → nhảy layout, ô đang chọn ở dòng cuối có thể bị đẩy khuất.
+- **C. (chọn) Lớp phủ 1 dòng ngay trên Total** (giống footer auto-hide overlay + AG Grid status panel chỉ hiện khi chọn ô): không đổi layout; ẩn khi không có ô focus.
+  Nhược: che dòng dữ liệu cuối đang thấy khi hiện. EN: chosen overlay; drawback: covers the last visible data row while shown.
+
+## 3. Thiết kế / Design
+
+- `RecordConfig.cellValueBar?: boolean` (mặc định tắt) — TMSBillListV2 bật.
+- `view/CellValueBar.ts` (thuần): `cellValueText(field, dRecord)` — cùng nguồn với ô read-only (`fieldDataGetter` → `format` → `getFormatValue`; hiển thị không phải chữ → giá trị thô); `FocusedCellStore` (1 / grid, WeakMap theo VGridContext); `valueBarTop(...)`.
+- `NavigationModel._onFocusCell` (click / phím mũi tên / Tab): ô dữ liệu → `store.set(fieldName, dRecord)`; cột `_control_` / ô footer → `clear()`.
+- `view/CellValueBarView.tsx`: nhãn cột (đậm) + giá trị (chọn / copy được, dài thì cuộn ngang, `title` = giá trị); mousedown ngoài grid → ẩn (trừ popup của editor: `.popover`, `.dropdown-menu`, `.modal`, `[role=listbox|dialog]`); `focusout` / `change` → vẽ lại để thấy giá trị mới sau khi editor commit.
+- Vị trí: ngay trên footer overlay (auto-hide đang hiện), nếu không thì ngay trên thanh cuộn ngang cuối vùng dữ liệu; z-index 6.
+- CSS `.of1-tms-v-grid-value-bar` (nền slate-2, viền trên slate-7, bóng nhẹ).
+
+## 4. Kiểm thử / Tests
+
+- `__tests__/CellValueBar.test.ts` (7): `cellValueText`, store set / clear / unsubscribe, 1 store / grid, `valueBarTop`, wiring (focus → store, TableView render theo cờ, `cellValueBar?: boolean`, CSS).
+- `TMSBillListV2EditorMount.test.ts`: TMSBillListV2 có `cellValueBar: true`.
+- of1-tms: test:v2 205/205, tsc 81 = baseline, dev-build ✓. tmsv2 `cf82234`: vitest 537/537, tsc 28, host build ✓ (chưa grid tmsv2 nào bật cờ).
+
+## 5. Giới hạn / Open points
+
+- Thanh che dòng dữ liệu cuối đang thấy; nếu ô đang chọn nằm ở dòng đó thì bị che (cuộn lên 1 dòng). EN: covers the last visible row.
+- Giá trị đọc từ record: khi đang gõ, thanh hiện giá trị **đã commit** (cập nhật khi rời / đổi input), chưa theo từng phím.
+- Reload dữ liệu không xoá thanh; click ô khác sẽ cập nhật.
