@@ -83,3 +83,14 @@ EN: tmsv2 node_modules lacked develop's new deps; installed from the lockfile so
   Viền trở lại màu slate đặc; bỏ hết `@property` / `color-mix` / `WSlider`. Checkbox `WCheckboxInput` "Cell borders" trong modal Cols.
   EN: show/hide checkbox; hidden = one root class making row + body column lines transparent; no alpha anywhere.
 - of1-tms `a5f58bdd84`: test:v2 196/196, tsc 81, dev-build ✓. tmsv2 `7d45945` (`of1-v-grid-cell-borders`, `of1-v-grid-borders-hidden`): vitest 529/529, tsc 28, host build ✓.
+
+## 8. Cập nhật 2026-12-17 (3) — độ dày thay vì ẩn / Width instead of hide
+
+- Dev: ẩn viền làm mất ranh giới cột → không hợp lý; đổi sang **tăng / giảm độ dày**. EN: hiding removed the column boundaries; switch to line width.
+- 3 mức / levels (`WRadioInput` "Cell borders" trong modal Cols): **Thin 0.5px · Normal 1px (mặc định) · Thick 2px** cho viền dòng + viền cột thân bảng (`.cell`, `.cell-tree`); viền cột header giữ 1px.
+  `CellBorders` → `CellBorderWidth`; localStorage `of1-tms-vgrid-cell-border-width` (`0.5` | `1` | `2`) → `--grid-cell-border-width` trên root; màu slate đặc, không alpha.
+- Giới hạn / limit: Chrome làm tròn viền < 1 device pixel lên 1 device pixel và làm tròn xuống theo device pixel
+  ([CSS Backgrounds 3 — border-width snapping, `unverified` theo từng trình duyệt](https://www.w3.org/TR/css-backgrounds-3/#border-width)). Nên **Thin chỉ mảnh hơn thật trên màn HiDPI / scale ≥ 150 %**; ở 100 % / 125 % trông như 1px.
+  EN: Thin is a true hairline only on HiDPI / ≥150 % scaling; at 100 % / 125 % it looks like 1px.
+- Cell là `border-box` (Bootstrap) → viền dày lấy vào nội dung, chiều cao dòng không đổi. EN: border-box, so row height is unchanged.
+- of1-tms `df372e268e`: test:v2 197/197, tsc 81, dev-build ✓. tmsv2 `8b26095` (`of1-v-grid-cell-border-width`): vitest 530/530, tsc 28, host build ✓.
