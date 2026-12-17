@@ -15,7 +15,7 @@
 
 | # | TODO (tóm tắt) | Scope | Branch · PR | Thời gian | Duration | Outcome |
 |---|---|---|---|---|---|---|
-| 83 | **VGrid custom cell-value-bar** (`FieldConfig.cellValueBar`); TMSBillListV2 Dim → sửa Goods Items ngay trong thanh; đồng bộ tmsv2 (`275bec0`) | `+ui,bill` | `ai/vgrid-row-border-opacity` · `9d753b3feb` (pushed, chưa MR) | 2026-12-17 | **<1 ngày** | 🟡 pushed → chờ dev test tay + MR |
+| 83 | **VGrid custom cell-value-bar** (`FieldConfig.cellValueBar`); TMSBillListV2 Dim → sửa Goods Items ngay trong thanh (sửa `b9f247b8c9`: nút đều, bỏ editor ô Dim); đồng bộ tmsv2 (`275bec0`, `88d5d30`) | `+ui,bill` | `ai/vgrid-row-border-opacity` · `9d753b3feb` (pushed, chưa MR) | 2026-12-17 | **<1 ngày** | 🟡 pushed → chờ dev test tay + MR |
 | 82 | **TMSBillListV2 footer request-trip gọn**: số đếm dạng k, nút ngày + ô summary liền khối, ô hẹp 5px | `bill` | `ai/vgrid-row-border-opacity` · `117ad4d811` (pushed, chưa MR) | 2026-12-17 | **<1 ngày** | 🟡 pushed → chờ dev test tay + MR |
 | 81 | **VGrid: thanh giá trị ô đang focus trên Total** (kiểu formula bar, `record.cellValueBar`, TMSBillListV2 bật; chiếm dòng riêng sát Total, nổi bật `651d8e6049`); đồng bộ tmsv2 (`cf82234`, `2d77409`) | `+ui` | `ai/vgrid-row-border-opacity` · `47ab215b77` (pushed, chưa MR) | 2026-12-17 | **<1 ngày** | 🟡 pushed → chờ dev test tay + MR |
 | 80 | **TMSBillListV2 ô địa chỉ: icon Partner Address inline** — pill hover che icon BBRef → bỏ `cellEndOnHover` | `bill,+ui` | `ai/vgrid-row-border-opacity` · `c0359dc8cb` + `7212ea70a4` + `7d208dd9ae` (tmsv2 `0bf01c6`) (pushed, chưa MR) | 2026-12-17 | **<1 ngày** | 🟡 pushed → chờ dev test tay + MR |

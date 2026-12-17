@@ -79,3 +79,11 @@ EN: kept the bar position instead of an inline detail row; borrowed AG Grid's cu
 - TMSBillListV2 Dim → `TMSBillGoodsItemsBar`: `getTMSBillById` → `UITMSGoodItemListEditor` (cùng cột với popup Dim) với `toolbar.hide`; cột trái Add / Delete / Save (`ButtonEntityCommit` → `saveTMSBill`); lưu xong cập nhật dim / volume / quantity / goodsItemCount của dòng + vẽ lại list. Bill chưa lưu → thông báo "Save the bill first".
 - Code: of1-tms `9d753b3feb` (test:v2 212/212, tsc 81, dev-build ✓); tmsv2 `275bec0` (phần VGrid; vitest 541/541, tsc 28, host build ✓).
 - Giới hạn: thanh 5 dòng lấy 5 dòng của vùng dữ liệu (màn hình thấp sẽ còn ít dòng); Add / Delete chỉ sửa trên màn hình, phải bấm Save mới lưu; Save lưu cả bill (như popup).
+
+### 7.1 Sửa sau góp ý dev (2026-12-17) / Fixes after dev feedback
+
+- Nút Add / Delete / Save chưa đều → cùng `BAR_BUTTON_CLASS` (w-100, cùng padding); Save là `bs.Button` tự gọi `saveTMSBill` (cùng luồng `ButtonEntityCommit` của popup) thay cho nút commit to của lib.
+- List Goods Items không sửa được. Nguyên nhân **suy luận, chưa xác nhận trên UI**: input Dim (`alwaysMount`, prop `focus`) lấy lại focus mỗi lần lưới vẽ lại; thanh cũng vẽ lại nội dung theo lưới / focusout.
+  Sửa: bỏ editor ô Dim (dev yêu cầu) + `CustomBarHost` chỉ render nội dung 1 lần / record + cột, bỏ refresh focusout / change cho thanh tuỳ biến.
+- Ô Dim không còn editor (input D*R*C, chọn đơn vị, nút popup): chỉ hiện giá trị; sửa trong thanh.
+- of1-tms `b9f247b8c9` (test:v2 213/213, tsc 81, dev-build ✓); tmsv2 `88d5d30` (vitest 542/542, tsc 28, host build ✓).
