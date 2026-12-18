@@ -114,3 +114,27 @@ Dev: thêm icon cuối cho các ô có thanh tuỳ biến để phân biệt; l�
 
 - Dev: "Làm cho cột StopLocation" — như Dim / License Plate. Ô giữ danh sách địa chỉ (customRender), **bỏ editor** (BBStopLocations + nút popup); `TMSBillStopLocationBar` (5 dòng): `TMSBillStopLocationList` qua `barListConfig` + cột chọn dòng; Add (`onNewAction`, displayOrder kế tiếp), Delete (dòng đã tick, 1 confirm, xoá cục bộ — `saveStopLocations` gửi cả list), Save (`onSaveStopLocations` → cập nhật `stopLocations` của dòng + reload list). Bỏ dòng tuyến (Pickup → … → Delivery) phía trên list vì chiều cao thanh. Icon cuối ô tự có (VGrid §8).
 - of1-tms `7f37a0c8e4` (test:v2 219/219, tsc 81, dev-build ✓). Không đổi VGrid → không port tmsv2.
+
+## 10. Giữ thay đổi chưa lưu của list phụ / Unsaved child-list changes (2026-12-18)
+
+Vấn đề (dev): list phụ trong thanh thêm / sửa dòng rồi click ô khác hoặc thao tác làm huỷ thanh → mất dữ liệu chưa lưu.
+
+### Nghiên cứu / Research
+| Hệ thống | Cách làm |
+|---|---|
+| SAP Fiori — Save Changes dialog | Khi rời vùng đang sửa mà app không auto-save: hộp thoại lưu / bỏ, Cancel để ở lại; không dùng khi user chưa rời vùng sửa — [nguồn](https://www.sap.com/design-system/btp/patterns/dialogs-pre-horizon/save-changes-dialog/usage) |
+| SAP Fiori — data loss message | Cảnh báo khi Cancel hoặc rời trang bằng điều khiển trong app (message box) — [nguồn](https://www.sap.com/design-system/fiori-design-web/v1-136/foundations/best-practices/global-patterns/messaging/messaging) |
+| SAP Fiori — draft handling | Tự lưu nháp, rời trang không mất — [nguồn](https://www.sap.com/design-system/fiori-design-web/v1-151/foundations/best-practices/global-patterns/object-handling/draft-handling) |
+| Odoo | Module bên thứ 3: Odoo 15 / 16 tự lưu khi rời form; module thêm hộp thoại Lưu / Bỏ; Odoo 17 gốc `unverified` — [nguồn](https://apps.odoo.com/apps/modules/17.0/prevent_auto_save_form_view) |
+
+Phương án: (1) đóng băng list chính + nút X — loại: không chặn được click ngoài lưới / đổi trang (vẫn cần hỏi), khoá nặng, đụng nhiều tính năng VGrid;
+(2) **chọn**: hỏi Lưu / Bỏ / Ở lại đúng lúc rời thanh (giống Fiori); (3) nháp trong bộ nhớ — để sau.
+
+### Thiết kế
+- VGrid: `FieldCellValueBar.render(ctx, dRecord, api)`; `ValueBarApi.setLeaveGuard(guard) → release`; `ValueBarLeaveGuard { isDirty, confirmLeave(proceed) }`.
+  `FocusedCellStore.requestLeave(proceed)`; `NavigationModel._onFocusCell` hỏi trước khi chuyển (trừ `sameValueBarCell`), phát lại sau Lưu / Bỏ (ô đã bị gỡ khỏi DOM → chỉ đóng thanh).
+  Click ngoài lưới khi còn thay đổi → giữ thanh. Đóng tab / reload → prompt trình duyệt (`unsavedGuardRegistry` khi có guard).
+- TMS: `ValueBarComponent` (base của 3 thanh): dirty = records ≠ snapshot sau load / save (`snapshotOf`, bỏ key `_…` trừ `_state.deleted`); hộp thoại Lưu / Bỏ / Ở lại (`bs.dialogShow`); khi dirty: nhãn "Unsaved" + nút Cancel (bỏ + nạp lại). Re-check dirty theo `mouseup` / `keyup` / `change` trên window.
+  List editor remount theo plugin mới (`key`) — trước đây sau Save list vẫn giữ model cũ.
+- Giới hạn: đổi màn hình **trong app** (SPA) không chặn được việc huỷ component → vẫn có thể mất (hướng 3 nếu cần). Reload / lọc list chính không huỷ thanh.
+- of1-tms `bcdd9ad020` (test:v2 225/225, tsc 81, dev-build ✓); tmsv2 `88568f4` (phần VGrid; vitest 546/546, tsc 28, host build ✓).

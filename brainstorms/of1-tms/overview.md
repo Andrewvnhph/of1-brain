@@ -15,6 +15,7 @@
 
 | # | TODO (tóm tắt) | Scope | Branch · PR | Thời gian | Duration | Outcome |
 |---|---|---|---|---|---|---|
+| 86 | **Cell-value-bar giữ thay đổi chưa lưu** — hỏi Lưu / Bỏ / Ở lại trước khi rời (Dim / License Plate / Stop Location); đồng bộ tmsv2 (`88568f4`) | `+ui,bill` | `ai/vgrid-row-border-opacity` · `bcdd9ad020` (pushed, chưa MR) | 2026-12-18 | **<1 ngày** | 🟡 pushed → chờ dev test tay + MR |
 | 85 | **Stop Location sửa trong cell value bar** (như Dim / License Plate) | `+ui,bill` | `ai/vgrid-row-border-opacity` · `7f37a0c8e4` (pushed, chưa MR) | 2026-12-18 | **<1 ngày** | 🟡 pushed → chờ dev test tay + MR |
 | 84 | **Icon cuối ô có cell-value-bar + License Plate sửa trong thanh** (trips / vendor bill trackings); đồng bộ tmsv2 (`b3cab82`) | `+ui,bill` | `ai/vgrid-row-border-opacity` · `3b3531149d` (pushed, chưa MR) | 2026-12-17 | **<1 ngày** | 🟡 pushed → chờ dev test tay + MR |
 | 83 | **VGrid custom cell-value-bar** (`FieldConfig.cellValueBar`); TMSBillListV2 Dim → sửa Goods Items ngay trong thanh (sửa `b9f247b8c9`: nút đều, bỏ editor ô Dim); đồng bộ tmsv2 (`275bec0`, `88d5d30`) | `+ui,bill` | `ai/vgrid-row-border-opacity` · `9d753b3feb` (pushed, chưa MR) | 2026-12-17 | **<1 ngày** | 🟡 pushed → chờ dev test tay + MR |
