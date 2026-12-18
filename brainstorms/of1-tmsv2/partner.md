@@ -7,7 +7,7 @@
 | TODO | design | openspecs | code | review | status |
 |---|---|---|---|---|---|
 | Cấu trúc lưu trữ Thầu phụ / Khách hàng / Carrier (partner master) | `../../designs/of1-tmsv2/partner.md` ✓ **rev 2 (2026-12-10)** | `openspec/changes/partner-master/` ✓ **rev 2** (2026-12-10: proposal / design / spec / tasks) | `ai/partner` @ `5aaf37a` — WP0–5 + vòng sửa D18 ✓, WP6 portal chờ `rbac` | tests partner ✓; review vòng 2: 0 HIGH, 1 MEDIUM + 2 LOW mở | in-progress |
-| Danh mục: đưa Hệ thống ngoài vào form Đối tác (P9 = **C**) | `../../designs/of1-tmsv2/partner.md` §2.5 ✓ | `openspec/changes/partner-external-tab/` ✓ (strict valid) | of1-tms `ai/partner-external-tab` @ `2eaa041` (3 commit, chưa push) | IT 13/13, vitest 452/452, tsc 0 lỗi mới; review độc lập: 0 CRITICAL/HIGH, 1 MEDIUM + 2 LOW đã sửa | done (chờ push / MR) |
+| Danh mục: đưa Hệ thống ngoài vào form Đối tác (P9 = **C**) | `../../designs/of1-tmsv2/partner.md` §2.5 ✓ | `openspec/changes/partner-external-tab/` ✓ (strict valid) | of1-tms `ai/partner-external-tab` @ `2eaa041` (3 commit, pushed, chưa MR) | IT 13/13, vitest 452/452, tsc 0 lỗi mới; review độc lập: 0 CRITICAL/HIGH, 1 MEDIUM + 2 LOW đã sửa | done (pushed, chờ MR) |
 
 - assumption: "Thầu phụ" = Vendor/subcontractor vận tải (legacy `type=Vendor` + `lgc_fleet_vehicle_fleet` EXTERNAL_COMPANY); "Carrier" = hãng tàu/hãng vận chuyển (legacy `lgc_tms_carrier`, có `deposit_recipient_type`). / EN: subcontractor = trucking vendor; carrier = shipping line.
 - assumption: 1 pháp nhân = 1 record `core_partner`, vai trò (customer/subcontractor/carrier) là bảng mở rộng 1-1 — một đối tác có thể vừa là khách vừa là thầu phụ (legacy bắt chọn 1 `type` ⇒ nhân bản record). / EN: one legal entity, many roles via 1-1 extension tables.
