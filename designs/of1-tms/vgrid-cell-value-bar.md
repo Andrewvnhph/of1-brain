@@ -174,6 +174,7 @@ Các khoá khác của ô License Plate cũ, đối chiếu thanh:
 | Bill chỉ có vendor bills | nút popup vendor không xét writeCap; popup ẩn Save khi không có quyền | list vendor theo §11 |
 | `lockTripDate` / tracking LOCKED | khoá cả ô + popup | **chỉ đọc (mới)** |
 
-Ghi chú: Dim / Stop Location không nằm trong `TRUCK_LOCK_FIELDS` (V1 vẫn mở popup khi khoá) → giữ như cũ, dù Save goods items cập nhật `quantity` / `volume` (đang bị khoá). Cần đổi → dev quyết.
+Dim (dev 2026-12-18 quyết: khoá): Save goods items ghi đè `quantity` / `volume` đang bị khoá → `goodsItemsLocked(bill)` (một trong `GOODS_ITEMS_LOCK_FIELDS` = quantity / weight / volumeAsText bị khoá) → thanh Dim chỉ đọc (`isEditable: writeCap && !goodsItemsLocked`). Khác V1 (popup vẫn mở) — chủ ý. of1-tms `b4f110a9a5`.
+Stop Location không nằm trong `TRUCK_LOCK_FIELDS` → giữ như V1.
 of1-tms `74c47e7e1d` (test:v2 232/232, tsc 81, dev-build ✓); tmsv2 `47b5301` (vitest 549/549, tsc 28, build ✓).
 

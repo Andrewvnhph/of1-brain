@@ -15,6 +15,7 @@
 
 | # | TODO (tóm tắt) | Scope | Branch · PR | Thời gian | Duration | Outcome |
 |---|---|---|---|---|---|---|
+| 89 | **Dim bar khoá theo quantity / weight / volume** — `goodsItemsLocked` (push xe / tracking LOCKED) | `+ui,bill` | `ai/vgrid-value-bar-editable` · `b4f110a9a5` (pushed, chưa MR) | 2026-12-18 | **<1 ngày** | 🟡 pushed |
 | 88 | **License Plate bar theo khoá cột** — `record[LOCK_FIELDS]` (push xe / tracking LOCKED) → thanh chỉ đọc; đồng bộ tmsv2 (`47b5301`) | `+ui,bill` | `ai/vgrid-value-bar-editable` · `74c47e7e1d` (pushed, chưa MR) | 2026-12-18 | **<1 ngày** | 🟡 pushed |
 | 87 | **Cell-value-bar read-write theo ngữ cảnh ô input** — chế độ xem / readOnly / không quyền ghi → thanh chỉ đọc; đồng bộ tmsv2 (`3ac3297`) | `+ui,bill` | `ai/vgrid-value-bar-editable` · `ef8c1cb96a` (pushed, chưa MR) | 2026-12-18 | **<1 ngày** | 🟡 pushed → chờ dev test tay + MR |
 | 86 | **Cell-value-bar giữ thay đổi chưa lưu** — hỏi Lưu / Bỏ / Ở lại trước khi rời (Dim / License Plate / Stop Location); đồng bộ tmsv2 (`88568f4`) | `+ui,bill` | `ai/vgrid-row-border-opacity` · `bcdd9ad020` (merged, branch deleted) | 2026-12-18 → 2026-12-18 | **<1 ngày** | ✅ merged |
