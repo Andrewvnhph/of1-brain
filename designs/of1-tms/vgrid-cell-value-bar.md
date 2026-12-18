@@ -148,8 +148,8 @@ Nguyên nhân: thanh chỉ xét `pageContext.hasUserWriteCap()`; list con bật 
 ### Nghiên cứu / Research
 | Hệ thống | Cách làm |
 |---|---|
-| SAP Fiori object page | Bảng con theo chế độ của trang: Display → chỉ đọc, nút tạo / xoá ẩn; Edit → sửa được — [nguồn](https://www.sap.com/design-system/fiori-design-web/v1-136/ui-elements/object-page) |
-| AG Grid | `editable` theo cột, có thể là hàm theo dòng (`params => …`) — cùng kiểu `isEditable(ctx, dRecord)` — [nguồn](https://www.ag-grid.com/javascript-data-grid/cell-editing/) |
+| SAP Fiori object page | Bảng con theo chế độ của trang: Display → chỉ đọc, nút tạo / xoá ẩn; Edit → sửa được (`unverified` — link chưa mở lại phiên này) — [nguồn](https://www.sap.com/design-system/fiori-design-web/v1-136/ui-elements/object-page) |
+| AG Grid | `editable` theo cột, có thể là hàm theo dòng (`params => …`) — cùng kiểu `isEditable(ctx, dRecord)` (`unverified`) — [nguồn](https://www.ag-grid.com/javascript-data-grid/cell-editing/) |
 
 ### Thiết kế
 - VGrid: `FieldCellValueBar.isEditable?(ctx, dRecord)`; `valueBarEditable()` = `record.editor.enable` (chế độ sửa) && hook. `render(ctx, dRecord, api, editable)`;
