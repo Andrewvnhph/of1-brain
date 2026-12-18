@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bắn Bi — trò chơi dân gian Việt Nam</title>
+<meta name="claude:search" content="Game bắn bi dân gian Việt Nam nhìn từ trên xuống trên sân đất rộng, có lỗ bi, vạch xuất phát, gió và thời tiết thay đổi: mưa, bão cát, nhiều lốc xoáy, nhiều sấm sét, hộp chức năng. Người chơi búng bi kiểu cổ truyền với thế tay bắn thẳng, vòng hoặc cẩu qua núi cao và hố sụt, phải vào lỗ trước mới được tấn công, lọt lỗ nhận chức năng, bắn trúng bi đối phương làm mất máu và gây vụ nổ hất văng các bi, vỡ hết 3 bi thì thua. Chơi với máy, 2 người chung máy hoặc xem máy đấu. Marbles game, turn-based physics game.">
+
+<style>
+  :root { --bg: #2a1d10; --panel: #3b2a18; --ink: #f6ead2; --muted: #cdb894; --accent: #ffcf5a; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: radial-gradient(circle at 30% 0%, #4a331c, var(--bg)); color: var(--ink);
+         font: 14px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; min-height: 100vh; }
+  header { display: flex; align-items: center; gap: 12px; padding: 10px 18px; flex-wrap: wrap; }
+  header h1 { margin: 0; font-size: 22px; letter-spacing: .5px; }
+  header h1 span { color: var(--accent); }
+  #turn { font-weight: 700; font-size: 16px; margin-left: auto; }
+  button { background: #5a4024; color: var(--ink); border: 1px solid #7a5a34; border-radius: 8px; padding: 6px 12px;
+           font: inherit; cursor: pointer; }
+  button:hover:not(:disabled) { background: #6e4f2c; }
+  button:disabled { opacity: .45; cursor: default; }
+  main { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 14px; padding: 0 18px 18px; }
+  @media (max-width: 1000px) { main { grid-template-columns: 1fr; } }
+  .stage { position: relative; }
+  canvas { width: 100%; height: auto; display: block; border-radius: 14px; box-shadow: 0 10px 30px rgba(0,0,0,.45);
+           touch-action: none; cursor: crosshair; border: 6px solid #6b4a26; }
+  aside { display: flex; flex-direction: column; gap: 10px; }
+  .card { background: var(--panel); border-radius: 12px; padding: 10px 12px; border-left: 5px solid; opacity: .8; }
+  .card.turn { opacity: 1; box-shadow: 0 0 0 2px var(--accent); }
+  .card h3 { margin: 0 0 6px; font-size: 15px; }
+  .mbs { display: flex; gap: 8px; flex-wrap: wrap; }
+  .mb { display: inline-flex; align-items: center; gap: 4px; padding: 2px 6px; border-radius: 6px; background: rgba(0,0,0,.25);
+        color: #ff6b6b; font-size: 12px; }
+  .mb i { width: 12px; height: 12px; border-radius: 50%; display: inline-block; box-shadow: inset -2px -2px 3px rgba(0,0,0,.4); }
+  .mb.cur { outline: 1px solid var(--accent); }
+  .mb.broken { color: #888; text-decoration: line-through; }
+  .pws { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 6px; }
+  .pws em { color: var(--muted); font-size: 12px; }
+  .pw { font-size: 12px; padding: 4px 8px; }
+  .techbar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 10px; }
+  .techbar span { color: var(--muted); font-size: 13px; }
+  .techbar button.on { background: #c98a2b; border-color: #ffcf5a; color: #fff; }
+  .techbar kbd { font-size: 10px; opacity: .7; margin-left: 2px; }
+  #btn-home { margin-left: auto; background: #2f6b8a; }
+  .armed { font-size: 12px; color: #9ff0b0; padding: 4px 0; }
+  .box { background: var(--panel); border-radius: 12px; padding: 10px 12px; }
+  .box h4 { margin: 0 0 6px; font-size: 13px; color: var(--muted); text-transform: uppercase; letter-spacing: .5px; }
+  .event { font-size: 13px; } .event small { color: var(--muted); }
+  #log { list-style: none; margin: 0; padding: 0; max-height: 220px; overflow: auto; font-size: 12px; }
+  #log li { padding: 2px 0; border-bottom: 1px dashed rgba(255,255,255,.08); color: var(--muted); }
+  #log .log-hit, #log .log-break { color: #ff8a80; }
+  #log .log-penalty { color: #ffd36b; }
+  #log .log-holePower { color: #9ff0b0; }
+  #log .log-win { color: var(--accent); font-weight: 700; }
+  .help { font-size: 12px; color: var(--muted); margin: 0; padding-left: 16px; }
+  #toast { position: absolute; left: 50%; top: 70px; transform: translateX(-50%) translateY(-10px); background: rgba(20,12,4,.85);
+           padding: 8px 16px; border-radius: 999px; font-weight: 600; opacity: 0; transition: .25s; pointer-events: none;
+           max-width: 90%; text-align: center; }
+  #toast.show { opacity: 1; transform: translateX(-50%); }
+  #overlay { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(0,0,0,.55); border-radius: 14px; }
+  #overlay div { background: var(--panel); padding: 24px 32px; border-radius: 16px; text-align: center; }
+  #win-text { font-size: 26px; margin: 0 0 14px; }
+  .hidden { display: none !important; }
+  #rules { position: fixed; inset: 40px; max-width: 720px; margin: auto; height: fit-content; max-height: 85vh; overflow: auto;
+           background: var(--panel); border-radius: 16px; padding: 18px 24px; z-index: 10; box-shadow: 0 20px 60px rgba(0,0,0,.6); }
+  #rules h2 { margin-top: 0; }
+  #rules li { margin: 4px 0; }
+</style>
+</head>
+<body>
+<header>
+  <h1>🔵 Bắn <span>Bi</span></h1>
+  <button id="btn-bot">Chơi với máy</button>
+  <button id="btn-pvp">2 người (chung máy)</button>
+  <button id="btn-watch">Xem máy đấu</button>
+  <button id="btn-rules">Luật chơi</button>
+  <div id="turn"></div>
+</header>
+<main>
+  <div class="stage">
+    <canvas id="field" width="960" height="600"></canvas>
+    <div class="techbar">
+      <span>Thế tay:</span>
+      <button data-tech="STRAIGHT" title="Búng thẳng, lăn sát đất (phím 1)">✊ Thẳng <kbd>1</kbd></button>
+      <button data-tech="CURVE_L" title="Búng xoáy, bi lượn sang trái (phím 2)">↰ Vòng trái <kbd>2</kbd></button>
+      <button data-tech="CURVE_R" title="Búng xoáy, bi lượn sang phải (phím 3)">↱ Vòng phải <kbd>3</kbd></button>
+      <button data-tech="LOB" title="Cẩu: ném bổng qua đồi, hố; rơi trúng bi là bổ (phím 4)">⤴ Cẩu <kbd>4</kbd></button>
+      <button id="btn-home" class="hidden" title="Đưa màn hình về viên bi (Space)">◎ Về bi</button>
+    </div>
+    <div id="toast"></div>
+    <div id="overlay" class="hidden"><div><p id="win-text"></p><button id="btn-again">Chơi lại</button></div></div>
+  </div>
+  <aside>
+    <div id="players"></div>
+    <div class="box"><h4>Thời tiết · sự kiện</h4><div id="event" class="event"></div></div>
+    <div class="box">
+      <h4>Cách chơi</h4>
+      <ul class="help">
+        <li><b>Búng bi:</b> bấm về <b>phía mục tiêu</b> và <b>giữ</b> — ngón tay nén, vòng lực chạy lên rồi xuống; <b>thả</b> đúng lúc để búng. Búng càng mạnh tay càng run (lệch hướng, lệch cả lực); búng nhẹ cũng hơi run. Vòng lực chạy nhanh — canh cho chuẩn!</li>
+        <li>Chọn <b>thế tay</b> dưới sân (phím 1–4): thẳng, vòng trái / phải, <b>cẩu</b> (ném bổng qua đồi, hố sụt).</li>
+        <li>Màn hình khoá theo bi; muốn nhìn chỗ khác thì <b>bấm / kéo trên bản đồ nhỏ</b>, Space để về bi.</li>
+        <li>Bi ở vạch: bấm lên vạch hoặc phím ↑ ↓ để đổi chỗ đứng.</li>
+        <li><b>Vào lỗ trước</b> rồi mới được bắn bi đối phương (◌ = chưa vào lỗ, ⚔ = được tấn công).</li>
+        <li>Bấm nút chức năng để dùng; <b>Dời bi</b> rồi bấm vị trí mới.</li>
+        <li>Mũi tên GIÓ đẩy bi khi lăn (bi đang bay bị đẩy mạnh hơn). Phải chuột / Esc: huỷ cú búng.</li>
+      </ul>
+    </div>
+    <div class="box"><h4>Diễn biến</h4><ul id="log"></ul></div>
+  </aside>
+</main>
+<div id="rules" class="hidden">
+  <h2>Luật chơi Bắn Bi</h2>
+  <ol>
+    <li><b>Giành quyền đi trước:</b> mỗi người đứng ngang lỗ bi, ném bi tới vạch xuất phát. Bi dừng gần vạch hơn được đi trước (bằng nhau thì ném lại).</li>
+    <li>Mỗi người có <b>3 viên bi</b>, mỗi viên <b>3 máu</b>. Mỗi lúc chỉ 1 viên trên sân; viên mới (hoặc bị phạt) bắt đầu từ vạch xuất phát.</li>
+    <li>Từ vạch, tùy chiến thuật: bắn vào <b>lỗ bi</b> để lấy chức năng, hoặc tấn công bi đối phương.</li>
+    <li><b>Lọt lỗ</b> (bi lăn đủ chậm qua lỗ): nhận 1 chức năng ngẫu nhiên + thêm 1 lượt. Chức năng: Dời bi, Bỏ qua gió, Bất tử (đỡ 1 cú), Bắn mạnh (2 sát thương), Hồi máu.</li>
+    <li><b>Vào lỗ trước:</b> bi xuất phát từ vạch (bi mới, hoặc bị đưa về vạch vì phạt / rơi hố sụt) phải <b>tự bắn lọt lỗ</b> trước (dấu ◌ trên bi); sau đó mới được tấn công (dấu ⚔). Chưa vào lỗ mà chạm bi đối phương thì không tính: không mất máu, không nổ, không được đi thêm.</li>
+    <li><b>Bắn trúng</b> bi đối phương: đối phương mất 1 máu, bạn được đi tiếp (trừ khi bi đó vỡ). Lực va chạm quyết định bi văng xa hay gần.</li>
+    <li><b>💥 Va chạm nổ:</b> lần trúng đầu tiên của mỗi cú tạo 1 vụ nổ — mọi bi gần đó văng ra xa (gần tâm văng mạnh hơn, va mạnh nổ to hơn). Cú bắn thêm vì thế thường là cú bắn xa, khó hơn.</li>
+    <li><b>Vỡ bi:</b> người có bi vỡ được đi lượt kế tiếp, với viên mới đặt ở vạch xuất phát.</li>
+    <li><b>Dính bi:</b> nếu sau cú bắn trúng, 2 bi dừng sát nhau → bi tấn công bị phạt 1 máu (còn 1 máu thì không phạt), về vạch xuất phát và mất hết chức năng, mất lượt. (Vụ nổ thường đẩy 2 bi rời nhau, nhưng bi dội thành vẫn có thể quay lại dính.)</li>
+    <li>Hết máu → bi vỡ. Vỡ cả 3 bi → thua.</li>
+    <li><b>Sự kiện ngẫu nhiên</b> (mỗi 3–5 lượt, kéo dài 3 lượt): 🎁 mưa chức năng (bi lăn qua hộp thì nhặt), 🌵 bão cát (ma sát tăng, bi lăn ngắn), 🌪 <b>2–3</b> cơn lốc xoáy, mỗi cơn trôi một hướng (bi lăn qua bị cuốn lệch), ⚡ sấm sét (<b>2–3</b> vòng vàng cảnh báo mỗi lượt — hết cú bắn, bi nằm trong vòng thì chủ mất hết chức năng), 🌧 mưa (sân trơn, bi lăn xa).</li>
+    <li><b>Gió</b> đổi mỗi lượt, đẩy bi đang lăn theo hướng mũi tên.</li>
+    <li><b>Búng bi kiểu cổ truyền:</b> đốt tay chống đất ngay chỗ bi nằm, nén ngón rồi búng. Nén càng căng bi càng đi xa nhưng tay càng run: lệch hướng và lệch lực (đi xa / gần hơn dự tính). Búng nhẹ cũng không tuyệt đối chính xác.</li>
+    <li><b>Địa hình:</b> 2 dãy <b>núi</b> cao chắn giữa lỗ và vạch, ở giữa có <b>thung lũng</b> dẫn về lỗ. Muốn qua núi phải búng <b>rất mạnh</b> (gần hết lực), <b>bắn vòng</b> quanh chân núi hoặc <b>cẩu</b> bay qua; bi lên dốc không đủ lực sẽ <b>lăn ngược lại</b> và không đứng yên được trên sườn núi. <b>Hố sụt</b> sâu, hút lệch quỹ đạo cả bi lăn nhanh đi ngang qua; bi lăn chậm vào miệng hố thì rơi — mất 1 máu, về vạch (hết máu thì vỡ).</li>
+    <li><b>Thế tay:</b> <b>Thẳng</b> (chuẩn nhất) · <b>Vòng</b> trái / phải (bi xoáy lượn qua chướng ngại) · <b>Cẩu</b> (ném bổng: bay qua đồi, hố, bi khác; rơi trúng bi đối phương là <b>bổ</b> — tính trúng; khó chuẩn hơn, gió đẩy mạnh hơn).</li>
+  </ol>
+  <button onclick="document.getElementById('rules').classList.add('hidden')">Đóng</button>
+</div>
+<script src="src/config.js"></script>
+<script src="src/rng.js"></script>
+<script src="src/physics.js"></script>
+<script src="src/powers.js"></script>
+<script src="src/terrain.js"></script>
+<script src="src/events.js"></script>
+<script src="src/game.js"></script>
+<script src="src/bot.js"></script>
+<script src="src/render.js"></script>
+<script src="src/ui.js"></script>
+</body>
+</html>

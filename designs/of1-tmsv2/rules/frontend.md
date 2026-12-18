@@ -58,6 +58,9 @@ VN: Trường tham chiếu entity khác dùng **BBRef tương ứng**, không d�
   children's id **and** name.
 - `BBSelectField` stays for enums / fixed small option sets (gender, category, plugin name, unit group).
 - Reference: `settings/company/CompanyEditor.tsx` (address), `fleet/VehicleEditor.tsx` (transporter).
+- Units (dev 2026-12-17): **one** `BBRefUnit` (`settings/unit/BBRefUnit.tsx`, a `BBRefEntity`) for every screen — filter with
+  `groupNames` (`truck`, `packing`, `weight`…), `valueField="name"` (default: the bean keeps the unit name, e.g. vehicle type
+  `5T`) or `valueField="id"` (+ `beanLabelField`). Never a second unit picker per screen.
 
 ## 4. Editors extend `EntityEditor` (dev 2026-12-10)
 
@@ -246,7 +249,33 @@ Màn "Ứng dụng" và thanh ghim chỉ đọc danh sách đó — thiếu ô t
 - Check on screen with an account that has the app (PLATFORM_ADMIN has every app); a company role needs the app ticked on Role.
 - Guard: `tms/src/__tests__/appRegistry.test.ts` → "every registered top-level app has a home tile".
 
-## 15. Long values and child lists: the cell value bar (dev 2026-12-17 → 12-18)
+## 15. Editor forms: one `Row` per line, 12 columns (dev 2026-12-17)
+
+- Lay out editor fields like the legacy `bs.Row` / `bs.Col`: **one `<Row>` per visual line**, its `<Col>`s add up to
+  **12** with `lg={n}` and `span={min(12, 2n)}` (4 fields per line on wide screens, 2 on narrow ones).
+  Never put every field in one `<Row>` and let the spans wrap: lines then end at random places.
+- Usual widths: party / BBRef with a long name `6`, short text / select / date / BBRef `3`, numbers `2`–`3`,
+  text areas `6` (two per line) or `12`. A slot with no field on some branch (e.g. ETA / Cut-off on a domestic bill)
+  keeps an empty `<Col>` so the line still lines up.
+- Group long forms with a small title `<h6 className="fw-bold mb-1 mt-2">` between rows.
+- Test: the editor test walks the rendered `Row`s and checks every line sums to 12 (see `billEditor.test.tsx`).
+
+## 16. Dates: masked input on business screens, calendar only for filters (dev 2026-12-17)
+
+- Editors and editable grids enter dates with **`BBDateInputMask`** (`format="DD/MM/YYYY"`, `timeFormat` when the hour
+  matters — ETA / cut-off, delivery / pickup plan, trip start / end): the user types digits into `__/__/____ __:__`, missing
+  parts come from today (`15` ⇒ the 15th of this month). Same as the legacy TMS (`UITMSBillEditor`, `TMSBillRecordConfigV2`).
+- `BBDateTimeField` (react-datetime calendar) only in **filters / reports**; allowed files are listed in the guard
+  `tms/src/__tests__/dateInputs.test.ts`.
+- The v2 `BBDateInputMask` writes `null` when cleared, commits nothing on a blur without an edit (no false dirty grid rows),
+  takes `focus` (grid cells) and follows a bean value changed from outside (fill-down, reload).
+- Date-time entry flow (legacy): type the day → **Tab** fills month / year and moves the caret to the time part of the
+  same input (the grid stays on the cell) → type the hour → **Tab** fills the minutes (`08` ⇒ `08:00`) and moves to the next
+  cell. Shift+Tab and an empty date leave as usual.
+- Date cells of grids are right-aligned when not editing (`computeCssClasses: () => 'text-end'`).
+- Value format is unchanged: compact `dd/MM/yyyy@HH:mm:ss+0700` (backend `CompactDateJacksonModule`).
+
+## 17. Long values and child lists: the cell value bar (dev 2026-12-17 → 12-18)
 
 **Rule:** a value too long for its cell, or a child list of the row (goods items, trucks, stops…), is shown / edited in the VGrid
 **cell value bar** — the row right above the totals that appears only while a data cell is focused — not in a cramped cell editor
@@ -273,7 +302,7 @@ không nhồi vào editor của ô hay mở popup cho từng dòng.
 - Reference (of1-tms, no tmsv2 grid uses it yet): `logisticsv2/tms/bill/ValueBarComponent.tsx` + `TMSBillGoodsItemsBar`,
   `TMSBillTruckBar`, `TMSBillStopLocationBar`. Design: `designs/of1-tms/vgrid-cell-value-bar.md`.
 
-## 16. Cell start / end elements (dev 2026-12-17)
+## 18. Cell start / end elements (dev 2026-12-17)
 
 **Rule:** icons / buttons inside a data cell go in `field.renderCellStart` / `field.renderCellEnd`, not inside the editor or
 `customRender`. An inline end takes **its own slot** at the cell end (the content is clipped before it), so it never sits on top of
@@ -284,7 +313,7 @@ VN: Icon / nút trong ô đặt ở `renderCellStart` / `renderCellEnd`; phần 
 - Give a small end button a background (`var(--grid-cell-bg, var(--slate-1))` + 1px `--slate-6` border) so it reads on any row colour.
 - Reference (of1-tms): `TMSBillRecordConfigV2` sender / receiver address (`partnerAddressAction`).
 
-## 17. Grid lines: solid colour levels, user setting (dev 2026-12-17)
+## 19. Grid lines: solid colour levels, user setting (dev 2026-12-17)
 
 **Rule:** cell lines are drawn by VGrid in **solid colours**; the user picks Light / Normal / Strong in the Cols panel ("Cell borders",
 default **Light**, stored per browser). Screens never restyle grid lines, and never use `opacity` / `rgba` / `color-mix` lines or

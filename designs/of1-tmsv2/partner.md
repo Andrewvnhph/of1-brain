@@ -96,6 +96,42 @@ core_external_system (company-scoped)            core_partner_ext_ref
   EN: catalog owned by a company node, visible to its descendants; codes unique along the lineage.
 EN: a per-company external-system catalog plus a partner ↔ (system, code) table, as SAP BUT0ID / OTM refnums; replaces `third_party_code` and later `accounting_code`.
 
+### 2.5 Hệ thống ngoài trong form Đối tác / External systems in the Partner form (P9 — ✅ dev chọn C, 2026-12-18; openspec `partner-external-tab`)
+
+TODO dev: "Kiểm tra App Danh Mục: có thể đưa App hệ thống ngoài vào form Đối Tác để control theo đối tác Khách Hàng, Thầu,…"
+
+**Hiện trạng (develop `c230b83`)** / Current state
+- App **Danh mục** (`webui/tms/src/partner/partnerMenu.ts`, `CATALOG_APP_ENTRY`): Đối tác · Khách hàng · Thầu phụ · Carrier · Agent (5 lối tắt cùng `PartnerPage`, app `core.partner`) · **Hệ thống ngoài** (`ExternalSystemPage`, app RBAC riêng `core.external_system`).
+- `core_external_system(code, name, owner_partner_id?, note)` theo company, kế thừa xuống công ty con (D16).
+- Form Đối tác đã có tab **"Mã hệ thống ngoài"** (`PartnerExtRefListEditor` → `core_partner_ext_ref`: mã của đối tác này trong hệ thống X). Picker `BBRefExternalSystem` chỉ chọn, không tạo mới.
+- Vấn đề: khai "ERP của khách A" phải rời form → màn Hệ thống ngoài → chọn chủ sở hữu A → quay lại. Form đối tác không cho thấy đối tác này có những phần mềm nào.
+EN: the catalog is a separate screen with its own RBAC app; the partner form holds codes only, not the partner's own systems.
+
+**Nghiên cứu / Research**
+
+| Hệ thống | Danh mục hệ thống / loại mã | Gắn theo đối tác | Nguồn |
+|---|---|---|---|
+| SAP BP | ID type / category khai ở Customizing (tập trung) | tab **Identification** trên BP: (ID type, số); kiểm tra trùng theo type | [SAP Help — Identification Numbers](https://help.sap.com/saphelp_470/helpdata/EN/89/dc3d3a1bc32619e10000000a114084/content.htm), [KBA 3780554](https://userapps.support.sap.com/sap/support/knowledge/en/3780554) |
+| CargoWise | EDI Client khai ở Maintain › EDI Messaging › EDI Client Details | gắn EDI Client vào tab **EDI Communications** của Organization | [Chain.io guide](https://chain-help.freshdesk.com/support/solutions/articles/206000047118-setting-up-a-cargowise-eadaptor-next-edi-client-host-system), [Logixboard guide](https://help.logixboard.com/en/articles/15888871-cargowise-eadaptor-next-migration) |
+| Odoo | định dạng e-invoice / đăng ký Peppol ở Accounting › Settings | tab **Accounting** của partner: format + Peppol EAS / Endpoint, nút Verify | [Odoo EDI docs](https://www.odoo.com/documentation/19.0/applications/finance/accounting/customer_invoices/electronic_invoicing.html) |
+| Oracle OTM | refnum qualifier (danh mục) | refnum trên location / service provider | §2.4 |
+
+⇒ Các hệ thống đều **tách 2 tầng**: danh mục cấu hình tập trung, còn **liên kết + bật theo đối tác** nằm ngay trên form đối tác. Không hệ thống nào bỏ danh mục tập trung. Chi tiết từng trường tab EDI Communications của CargoWise: `unverified` (doc công khai không mô tả).
+EN: all compared systems keep a central catalog and put the per-partner link/activation on the partner form.
+
+**Phương án / Options**
+
+| | Mô tả | Ưu | Nhược |
+|---|---|---|---|
+| A | Giữ nguyên | không đổi code | vẫn phải rời form để khai phần mềm của đối tác |
+| B | Bỏ màn Hệ thống ngoài; chỉ quản lý trong form; `owner_partner_id` bắt buộc; MISA / BFS One gắn vào partner "Đội nhà" | 1 nơi duy nhất | khác SAP / CW / Odoo; mất danh sách tổng; self partner theo company còn danh mục kế thừa nhánh ⇒ lẫn; gộp app RBAC `core.external_system` vào `core.partner` (migration quyền) |
+| **C (khuyến nghị)** | Form đối tác: tab **"Hệ thống ngoài"** 2 phần — (1) *Phần mềm của đối tác này* = `core_external_system` có `owner_partner_id = partner`, thêm / sửa / lưu trữ ngay (owner điền sẵn, `CoreExternalSystemService.save`); (2) *Mã của đối tác ở hệ thống khác* = `PartnerExtRefListEditor` hiện có. Màn Hệ thống ngoài **giữ** làm danh mục tổng (lọc theo "Đơn vị sở hữu"), đưa xuống cuối menu Danh mục | khớp mô hình 2 tầng; không đổi schema; quyền giữ nguyên | thêm 1 khối UI; phần (1) cần quyền `core.external_system` WRITE (không có ⇒ chỉ xem) |
+
+- Quyền (C): phần (1) kiểm `can(WRITE, APPS.EXTERNAL_SYSTEM)` — server đã chặn qua `@RpcMethod(app = EXTERNAL_SYSTEM)`; phần (2) theo `core.partner` như hiện tại. Hệ thống kế thừa từ công ty mẹ chỉ đọc (cờ `inherited`).
+- Lưu (assumption): phần (1) lưu riêng từng dòng, **không** gộp vào `PartnerSaveRequest` ⇒ đối tác mới phải lưu trước mới thêm hệ thống.
+- Không đổi DB. "Control" bật / tắt tích hợp theo đối tác (kiểu CargoWise EDI Communications: active, loại message, endpoint) **để sang change tích hợp đơn hàng sau** — nhu cầu v1 `unverified`.
+EN: recommend C — a per-partner systems section in the form, the existing code list kept, the central catalog kept as overview; no schema change; per-partner integration switches deferred.
+
 ## 3. Data model
 
 Schema `tms`. Mọi bảng extends `CompanyEntity` (id BIGINT, version, audit, `storage_state`, `company_id`) theo `entity-base`, trừ khi ghi chú.
