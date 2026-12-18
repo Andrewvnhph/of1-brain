@@ -109,3 +109,8 @@ Dev: thêm icon cuối cho các ô có thanh tuỳ biến để phân biệt; l�
 - `ValueBarList.ts`: `barListConfig` (ẩn toolbar + footer, editor cột theo `record.editor.enable`) + `BAR_BUTTON_CLASS`, dùng chung Dim / License Plate.
 - **Giả định / assumption**: "làm tương tự" = như Dim — bỏ editor ô License Plate (không gõ biển số trực tiếp trong ô nữa), sửa trong thanh.
 - of1-tms `3b3531149d` (test:v2 217/217, tsc 81, dev-build ✓); tmsv2 `b3cab82` (phần icon VGrid; vitest 543/543, tsc 28, host build ✓).
+
+## 9. Stop Location (2026-12-18)
+
+- Dev: "Làm cho cột StopLocation" — như Dim / License Plate. Ô giữ danh sách địa chỉ (customRender), **bỏ editor** (BBStopLocations + nút popup); `TMSBillStopLocationBar` (5 dòng): `TMSBillStopLocationList` qua `barListConfig` + cột chọn dòng; Add (`onNewAction`, displayOrder kế tiếp), Delete (dòng đã tick, 1 confirm, xoá cục bộ — `saveStopLocations` gửi cả list), Save (`onSaveStopLocations` → cập nhật `stopLocations` của dòng + reload list). Bỏ dòng tuyến (Pickup → … → Delivery) phía trên list vì chiều cao thanh. Icon cuối ô tự có (VGrid §8).
+- of1-tms `7f37a0c8e4` (test:v2 219/219, tsc 81, dev-build ✓). Không đổi VGrid → không port tmsv2.
