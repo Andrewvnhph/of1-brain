@@ -134,6 +134,14 @@ VN: Bảng có ô nhập phải bật tính năng editor của VGrid; mọi inpu
 
 Reference: `RoleMatrix` (`@of1-tms/ui/app/access`), `FleetEditableList` (`selectColumn`, `refColumn`).
 
+- **Hidden toolbar ⇒ set `editor.enable` on each field (dev 2026-12-17).** `TableDataCell` reads only `field.editor.enable`;
+  `record.editor.enable` is copied onto the fields **only by the toolbar's edit toggle** (`wbootstrap/grid/view/Plugin.tsx` render).
+  With `toolbar.hide` that never runs → the cells stay read-only. So with a hidden toolbar either give each field
+  `editor: { enable: true, … }` or copy `record.editor.enable` onto the fields in `createVGridConfig()`
+  (of1-tms `logisticsv2/tms/bill/ValueBarList.ts` `barListConfig`).
+  VN: Ẩn toolbar thì phải tự bật `editor.enable` cho từng field — chỉ nút bật / tắt sửa trên toolbar mới chép `record.editor.enable`
+  xuống field; toolbar ẩn → ô chỉ hiện giá trị (lỗi list Goods Items, 2026-12-17).
+
 ## 8. Inputs come from the BB* library — no native `<select>` / checkbox (dev 2026-12-11)
 
 **Rule:** screens build inputs with `@of1-tms/ui/wbootstrap/input` — `BBSelectField`, `BBCheckboxField`, `BBStringField`,
@@ -266,3 +274,53 @@ Màn "Ứng dụng" và thanh ghim chỉ đọc danh sách đó — thiếu ô t
   cell. Shift+Tab and an empty date leave as usual.
 - Date cells of grids are right-aligned when not editing (`computeCssClasses: () => 'text-end'`).
 - Value format is unchanged: compact `dd/MM/yyyy@HH:mm:ss+0700` (backend `CompactDateJacksonModule`).
+
+## 17. Long values and child lists: the cell value bar (dev 2026-12-17 → 12-18)
+
+**Rule:** a value too long for its cell, or a child list of the row (goods items, trucks, stops…), is shown / edited in the VGrid
+**cell value bar** — the row right above the totals that appears only while a data cell is focused — not in a cramped cell editor
+or a popup per row.
+VN: Giá trị dài, hoặc list con của dòng, xem / sửa trong **thanh giá trị ô** (dòng ngay trên Total, chỉ hiện khi focus 1 ô dữ liệu),
+không nhồi vào editor của ô hay mở popup cho từng dòng.
+
+| Case | How |
+|---|---|
+| Turn it on for a grid | `record.cellValueBar: true` (opt-in). Plain columns show label + full value (read-only, selectable) |
+| A column with its own content | `field.cellValueBar = { rows, render(ctx, dRecord, api), icon? }` — `rows` 1..5 (default 5) data rows high; the data area shrinks by that height, pinned totals move down |
+| Telling those cells apart | automatic end icon (`ChevronsDown`); `icon` changes it, `icon: false` hides it |
+| The cell itself | **no cell editor** for a column edited in the bar (its old input / popup button goes away); keep the display (`fieldDataGetter` / `customRender`) |
+| Child list in the bar | the popup's list subclass with toolbar + footer hidden (and `editor.enable` copied, §7), own **Add / Delete / Save** column on the left (one button size); Delete works on checked rows (add a selector column, one confirm) |
+| Unsaved child-list changes | register a guard: `api.setLeaveGuard({ isDirty, confirmLeave(proceed) })` on mount, call the returned release on unmount. Moving the focus to another cell is held → dialog **Save / Discard / Stay**; a click outside the grid keeps the bar; page close / reload prompts. Show "Unsaved" + Cancel on the bar. Do **not** freeze the main list (dev 2026-12-18, option 2) |
+| Dirty test | compare the list's records with a snapshot taken after load / save, UI-state keys (`_…`) ignored except a deleted mark |
+
+- The bar content renders once per record + column (the grid's re-renders do not touch it): refresh it yourself after load / save;
+  a list that binds its model in the constructor is keyed per loaded plugin.
+- Known gap: switching screen **inside** the app still destroys the bar without asking (an in-memory draft would cover it — not done).
+- VGrid source of truth is of1-tms `webui/ui/src/vgrid/grid/` (ported to `wbootstrap/grid/`): `view/CellValueBar.ts`,
+  `view/CellValueBarView.tsx`, `IVGrid.tsx` (`FieldCellValueBar`, `ValueBarApi`, `ValueBarLeaveGuard`).
+- Reference (of1-tms, no tmsv2 grid uses it yet): `logisticsv2/tms/bill/ValueBarComponent.tsx` + `TMSBillGoodsItemsBar`,
+  `TMSBillTruckBar`, `TMSBillStopLocationBar`. Design: `designs/of1-tms/vgrid-cell-value-bar.md`.
+
+## 18. Cell start / end elements (dev 2026-12-17)
+
+**Rule:** icons / buttons inside a data cell go in `field.renderCellStart` / `field.renderCellEnd`, not inside the editor or
+`customRender`. An inline end takes **its own slot** at the cell end (the content is clipped before it), so it never sits on top of
+a `BBRef*` dropdown icon; `cellEndOnHover: true` shows it only on row hover, floating over the cell end.
+VN: Icon / nút trong ô đặt ở `renderCellStart` / `renderCellEnd`; phần cuối ô inline chiếm chỗ riêng (không đè icon BBRef);
+`cellEndOnHover` chỉ hiện khi rê chuột lên dòng.
+
+- Give a small end button a background (`var(--grid-cell-bg, var(--slate-1))` + 1px `--slate-6` border) so it reads on any row colour.
+- Reference (of1-tms): `TMSBillRecordConfigV2` sender / receiver address (`partnerAddressAction`).
+
+## 19. Grid lines: solid colour levels, user setting (dev 2026-12-17)
+
+**Rule:** cell lines are drawn by VGrid in **solid colours**; the user picks Light / Normal / Strong in the Cols panel ("Cell borders",
+default **Light**, stored per browser). Screens never restyle grid lines, and never use `opacity` / `rgba` / `color-mix` lines or
+sub-pixel widths on cells.
+VN: Đường kẻ ô do VGrid vẽ bằng **màu đặc**; người dùng chọn Light / Normal / Strong trong Cols (mặc định Light). Màn hình không tự đổi
+đường kẻ, không dùng độ mờ / `rgba` / độ dày lẻ.
+
+- Why: the opacity slider made scrolling lag; hiding lines lost the column boundaries; 0.2 / 0.5 / 1 px look the same (the browser
+  snaps them to one device pixel).
+- Source: `wbootstrap/grid/view/CellBorderLevel.ts` (key `of1-v-grid-cell-border-level`). Design: `designs/of1-tms/vgrid-row-border-opacity.md`.
+

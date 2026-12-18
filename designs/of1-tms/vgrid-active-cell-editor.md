@@ -239,3 +239,13 @@ EN: the Editor toggle moved from its own toolbar button into the Views dropdown,
 
 Lỗi: sau §7.16 mọi ô đều read-only. Nguyên nhân: `RecordEditorControl.render()` là nơi đồng bộ `field.editor.enable ← record.editor.enable` (ô đọc cờ này ở `TableDataCell` → `editMode`); đưa vào popover Views (chỉ mount khi mở) → không bao giờ đồng bộ. Dev chọn: kéo về toolbar nhưng bỏ chữ "Editor" — nút chỉ còn icon Eye / EyeOff, hint "Editor: on / off". Khung `view-plugin-btns` rỗng vẫn chỉ render khi có nút. Test hồi quy `__tests__/ToolbarViews.test.ts`: Editor ở `createToolbarViewControl`, không nằm trong dropdown. of1-tms 175/175, tsc 81, dev-build ✓; tmsv2 148/148, tsc 28/37, host build ✓.
 EN: §7.16 left every cell read-only (the field-editor sync lives in RecordEditorControl.render, never run inside the unopened popover). Reverted to a toolbar button, icon only.
+
+### 7.18 Độ mờ viền dòng trong Cols / Row border opacity in the Cols modal (`539aef9f06`; tmsv2 `1f1470f`)
+
+Slider "Row borders" (0–100 %) trong modal Columns Control, chỉ áp viền ngang; màu mờ qua `@property --of1-tms-grid-row-line` (`<color>`) nên ô không tự `color-mix`. Chi tiết: `vgrid-row-border-opacity.md`. Cập nhật: mặc định 50 %; slider đổi thành "Cell borders", áp cả viền cột thân bảng (header giữ đặc) — `f430eec122`, tmsv2 `1a3c03c`. Cuối cùng (cuộn lag): chỉ checkbox hiện | ẩn viền — `a5f58bdd84`, tmsv2 `7d45945` (§7 file chi tiết). Hiện tại: độ dày Thin / Normal / Thick — `df372e268e`, tmsv2 `8b26095` (§8). Hiện tại: mức màu đặc Light / Normal / Strong — `cf8a9daae9`, tmsv2 `78530dc` (§9).
+EN: "Row borders" slider in the Cols modal, row lines only, via a registered `<color>` property. Details in `vgrid-row-border-opacity.md`.
+
+### 7.19 `renderCellEnd` inline có ô riêng / Inline cell end gets its own slot (`7d208dd9ae`; tmsv2 `0bf01c6`)
+
+Địa chỉ dài ở TMSBillListV2 tràn khỏi khối nội dung và vẽ dưới icon cuối ô. `withCellEdges`: khối nội dung thêm `overflow: hidden`; `renderCellEnd` inline (không `cellEndOnHover`) được bọc `<div style={{ flex: '0 0 auto' }} className='… ms-1'>` nên luôn giữ chỗ. Pill hover không đổi.
+EN: long content overflowed under the end icon; the content box now clips, and an inline cell end sits in its own non-shrinking slot.
