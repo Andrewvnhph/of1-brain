@@ -263,6 +263,7 @@ không nhồi vào editor của ô hay mở popup cho từng dòng.
 | Child list in the bar | the popup's list subclass with toolbar + footer hidden (and `editor.enable` copied, §7), own **Add / Delete / Save** column on the left (one button size); Delete works on checked rows (add a selector column, one confirm) |
 | Unsaved child-list changes | register a guard: `api.setLeaveGuard({ isDirty, confirmLeave(proceed) })` on mount, call the returned release on unmount. Moving the focus to another cell is held → dialog **Save / Discard / Stay**; a click outside the grid keeps the bar; page close / reload prompts. Show "Unsaved" + Cancel on the bar. Do **not** freeze the main list (dev 2026-12-18, option 2) |
 | Dirty test | compare the list's records with a snapshot taken after load / save, UI-state keys (`_…`) ignored except a deleted mark |
+| Read / write | the bar edits only where the column's input cell would: `cellValueBar.isEditable(ctx, dRecord)` (write cap, readOnly list, row state) and the grid in edit mode — VGrid passes `editable` to `render`. Not editable → the child list read-only (read-only page context: no inputs, row buttons, Add / Delete / Save) (dev 2026-12-18) |
 
 - The bar content renders once per record + column (the grid's re-renders do not touch it): refresh it yourself after load / save;
   a list that binds its model in the constructor is keyed per loaded plugin.

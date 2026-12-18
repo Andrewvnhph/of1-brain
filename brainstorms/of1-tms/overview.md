@@ -15,6 +15,7 @@
 
 | # | TODO (tóm tắt) | Scope | Branch · PR | Thời gian | Duration | Outcome |
 |---|---|---|---|---|---|---|
+| 87 | **Cell-value-bar read-write theo ngữ cảnh ô input** — chế độ xem / readOnly / không quyền ghi → thanh chỉ đọc; đồng bộ tmsv2 (`3ac3297`) | `+ui,bill` | `ai/vgrid-value-bar-editable` · `ef8c1cb96a` (pushed, chưa MR) | 2026-12-18 | **<1 ngày** | 🟡 pushed → chờ dev test tay + MR |
 | 86 | **Cell-value-bar giữ thay đổi chưa lưu** — hỏi Lưu / Bỏ / Ở lại trước khi rời (Dim / License Plate / Stop Location); đồng bộ tmsv2 (`88568f4`) | `+ui,bill` | `ai/vgrid-row-border-opacity` · `bcdd9ad020` (merged, branch deleted) | 2026-12-18 → 2026-12-18 | **<1 ngày** | ✅ merged |
 | 85 | **Stop Location sửa trong cell value bar** (như Dim / License Plate) | `+ui,bill` | `ai/vgrid-row-border-opacity` · `7f37a0c8e4` (pushed, chưa MR) | 2026-12-18 | **<1 ngày** | 🟡 pushed → chờ dev test tay + MR |
 | 84 | **Icon cuối ô có cell-value-bar + License Plate sửa trong thanh** (trips / vendor bill trackings); đồng bộ tmsv2 (`b3cab82`) | `+ui,bill` | `ai/vgrid-row-border-opacity` · `3b3531149d` (pushed, chưa MR) | 2026-12-17 | **<1 ngày** | 🟡 pushed → chờ dev test tay + MR |

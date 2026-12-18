@@ -138,3 +138,24 @@ Phương án: (1) đóng băng list chính + nút X — loại: không chặn đ
   List editor remount theo plugin mới (`key`) — trước đây sau Save list vẫn giữ model cũ.
 - Giới hạn: đổi màn hình **trong app** (SPA) không chặn được việc huỷ component → vẫn có thể mất (hướng 3 nếu cần). Reload / lọc list chính không huỷ thanh.
 - of1-tms `bcdd9ad020` (test:v2 225/225, tsc 81, dev-build ✓); tmsv2 `88568f4` (phần VGrid; vitest 546/546, tsc 28, host build ✓).
+
+## 11. Quyền đọc / ghi theo ngữ cảnh ô input / Read-write by the input cell's context (2026-12-18)
+
+Vấn đề (dev): list trong thanh luôn sửa được — kể cả khi lưới ở chế độ xem (nút Eye), list bill `readOnly`, hoặc user không có quyền ghi.
+Ô input cũ của cột thì không (vd Stop Location `isEditable: () => writeCap`, `writeCap = hasUserWriteCap() && !readOnly`).
+Nguyên nhân: thanh chỉ xét `pageContext.hasUserWriteCap()`; list con bật editor theo config riêng (`enable: true`); VGrid không cho thanh biết lưới đang sửa hay xem.
+
+### Nghiên cứu / Research
+| Hệ thống | Cách làm |
+|---|---|
+| SAP Fiori object page | Bảng con theo chế độ của trang: Display → chỉ đọc, nút tạo / xoá ẩn; Edit → sửa được — [nguồn](https://www.sap.com/design-system/fiori-design-web/v1-136/ui-elements/object-page) |
+| AG Grid | `editable` theo cột, có thể là hàm theo dòng (`params => …`) — cùng kiểu `isEditable(ctx, dRecord)` — [nguồn](https://www.ag-grid.com/javascript-data-grid/cell-editing/) |
+
+### Thiết kế
+- VGrid: `FieldCellValueBar.isEditable?(ctx, dRecord)`; `valueBarEditable()` = `record.editor.enable` (chế độ sửa) && hook. `render(ctx, dRecord, api, editable)`;
+  `renderKey` gồm `editable` → đổi chế độ thì vẽ lại cùng instance (giữ thay đổi chưa lưu).
+- TMS: 3 cột `isEditable: () => writeCap`. `ValueBarComponent.barPageContext()` — không sửa được → page context chỉ đọc
+  (`createPageContextWithCapability` + `withFunctionPermission({…, canWrite: false, canDelete: false})`), list popup dùng lại tự ẩn input / nút dòng;
+  không có cột Add / Delete / Save. Còn thay đổi chưa lưu → vẫn sửa được tới khi Lưu / Bỏ. `barListConfig(config, editable)`; selector chỉ khi có quyền ghi; list `key` theo trạng thái.
+- of1-tms `ef8c1cb96a` (test:v2 231/231, tsc 81, dev-build ✓); tmsv2 `3ac3297` (phần VGrid; vitest 548/548, tsc 28, host build ✓).
+

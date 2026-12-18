@@ -15,6 +15,7 @@
 
 | # | TODO (tóm tắt) | Scope | Branch · PR | Thời gian | Duration | Outcome |
 |---|---|---|---|---|---|---|
+| — | **VGrid cell-value-bar editable** (port of1-tms `ef8c1cb96a`, phần VGrid) | `+ui` | `ai/vgrid-value-bar-editable` · `3ac3297` (pushed, chưa MR) | 2026-12-18 | **<1 ngày** | 🟡 pushed |
 | — | **VGrid cell-value-bar leave guard** (port of1-tms `bcdd9ad020`, phần VGrid) | `+ui` | `ai/vgrid-row-border-opacity` · `88568f4` (merged, branch deleted) | 2026-12-18 → 2026-12-18 | **<1 ngày** | ✅ merged |
 | — | **VGrid icon cuối ô có cell-value-bar** (port of1-tms `3b3531149d`, phần VGrid) | `+ui` | `ai/vgrid-row-border-opacity` · `b3cab82` (pushed, chưa MR) | 2026-12-17 | **<1 ngày** | 🟡 pushed |
 | — | **VGrid custom cell-value-bar** (port of1-tms `9d753b3feb`, phần VGrid; chưa grid tmsv2 nào dùng) | `+ui` | `ai/vgrid-row-border-opacity` · `275bec0` (pushed, chưa MR) | 2026-12-17 | **<1 ngày** | 🟡 pushed |
