@@ -159,3 +159,21 @@ Nguyên nhân: thanh chỉ xét `pageContext.hasUserWriteCap()`; list con bật 
   không có cột Add / Delete / Save. Còn thay đổi chưa lưu → vẫn sửa được tới khi Lưu / Bỏ. `barListConfig(config, editable)`; selector chỉ khi có quyền ghi; list `key` theo trạng thái.
 - of1-tms `ef8c1cb96a` (test:v2 231/231, tsc 81, dev-build ✓); tmsv2 `3ac3297` (phần VGrid; vitest 548/548, tsc 28, host build ✓).
 
+### 11.1 Cột bị khoá / Locked columns — License Plate (2026-12-18)
+
+Ô input gốc (`TMSBillRecordConfig` V1, wrapper `renderCustom`) khoá License Plate khi: đã push thông tin xe (`lockTripDate`) hoặc có tracking
+`editMode == 'LOCKED'` (`TRUCK_LOCK_FIELDS`) → ô chỉ đọc, **cả nút mở popup xe cũng mất**. V2: `tmsBillLockFields` → `record[LOCK_FIELDS]`
+(VGrid `isFieldLocked`, `TableDataCell`), nhưng thanh chưa xét → vẫn sửa được xe. Sửa: `valueBarEditable` thêm `isFieldLocked(record, field.name)`.
+
+Các khoá khác của ô License Plate cũ, đối chiếu thanh:
+| Điều kiện (V1) | Ô input | Thanh (V2) |
+|---|---|---|
+| `!writeCap` (quyền ghi, list `readOnly`) | chỉ đọc, nút popup disabled | chỉ đọc (§11) |
+| Không có vendor (`!vendorFullName`) | chỉ đọc, nút popup trip disabled | thông báo "Choose the vendor first…", nút disabled |
+| > 1 tracking / > 1 vendor bill | chỉ khoá ô gõ biển số (popup vẫn mở) | list sửa được (= popup) |
+| Bill chỉ có vendor bills | nút popup vendor không xét writeCap; popup ẩn Save khi không có quyền | list vendor theo §11 |
+| `lockTripDate` / tracking LOCKED | khoá cả ô + popup | **chỉ đọc (mới)** |
+
+Ghi chú: Dim / Stop Location không nằm trong `TRUCK_LOCK_FIELDS` (V1 vẫn mở popup khi khoá) → giữ như cũ, dù Save goods items cập nhật `quantity` / `volume` (đang bị khoá). Cần đổi → dev quyết.
+of1-tms `74c47e7e1d` (test:v2 232/232, tsc 81, dev-build ✓); tmsv2 `47b5301` (vitest 549/549, tsc 28, build ✓).
+

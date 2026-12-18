@@ -15,6 +15,7 @@
 - TODO cross-cutting (không thuộc module nào) → `[overview]`.
 
 ## TODO (dev)
+- [x] [+ui,bill] License Plate có lock ở 1 số điều kiện → thanh xe chỉ đọc khi cột bị khoá (`lockTripDate` / tracking LOCKED) ✅ of1-tms `74c47e7e1d` + tmsv2 `47b5301` (pushed, chưa MR)
 - [x] [+ui,bill] Cell-value-bar (Dim / License Plate / Stop Location) chưa phân quyền read-write đúng ngữ cảnh ô input → theo chế độ sửa của lưới + writeCap ✅ of1-tms `ef8c1cb96a` + tmsv2 `3ac3297` (pushed, chưa MR)
 - [x] [+ui,bill] List phụ trong cell-value-bar mất dữ liệu chưa lưu khi click ô khác / huỷ thanh → hướng 2: hỏi Lưu / Bỏ / Ở lại trước khi rời ✅ of1-tms `bcdd9ad020` + tmsv2 `88568f4` (pushed, chưa MR)
 - [x] [+ui,bill] Làm (thanh tuỳ biến) cho cột Stop Location ✅ of1-tms `7f37a0c8e4` (pushed, chưa MR)
